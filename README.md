@@ -50,14 +50,14 @@ Tampilannya sengaja dibuat tenang dan tidak menuntut. Itu membantu semua orang, 
 > **Catatan tampilan (versi 2026.11.27):** Langkah kini punya satu halaman utama, **Hari Ini**, tanpa menu samping. Tangkapan layar di bawah masih memakai tata letak sebelumnya, jadi tampilannya bisa berbeda, tetapi cara kerjanya sama.
 
 ### 0. Rumah baru: Hari Ini
-- **Satu halaman utama.** Judul, tanggal, dan jam yang berjalan di atas, lalu lima tombol ikon: **Catatan**, **Nanti** (dengan jumlahnya), **Minggu**, **Cari**, dan **Lainnya** (Projek, Selesai, Sampah, Panduan, Pengaturan). Tombol-tombol itu membuka lapisan dengan tombol **Kembali**, dan tombol Kembali di browser atau HP juga menutup lapisan.
+- **Satu halaman utama.** Judul, tanggal, dan jam yang berjalan di atas, lalu lima tombol ikon: **Catatan**, **Nanti** (dengan jumlahnya), **Jadwal**, **Cari**, dan **Lainnya** (Projek, Selesai, Sampah, Panduan, Pengaturan). Tombol-tombol itu membuka lapisan dengan tombol **Kembali**, dan tombol Kembali di browser atau HP juga menutup lapisan.
 - **Kotak tuang** dengan chip **Projek**, **Jadwal**, dan **Tenggat**. Tanpa chip, tulisanmu masuk **Baru ditangkap** untuk dipilah nanti. Dengan chip, tugas langsung ditempatkan. Beberapa baris menjadi beberapa tugas (Shift+Enter untuk baris baru di komputer, Ctrl+Enter untuk menyimpan sebagai catatan).
 - **Perlu dilihat hari ini**: satu kartu keputusan yang mengumpulkan tugas baru ditangkap, tugas dari hari sebelumnya, tenggat dekat atau lewat, dan tugas yang sudah 14 hari diam di Nanti.
 - **Tugas dikelompokkan per projek**, dengan jejak projek (`Pribadi › Konten › Stroller`). Projek boleh **bertingkat** tanpa batas yang kaku, dan projek adalah folder untuk tugas **dan catatan**. Filter: **Hari ini** (bawaan), **Semua**, lalu daftar yang dipecah dua. Di atas garis, **projek bertenggat** (induk dengan tenggat terdekat dulu, berisi hanya projek yang bertenggat), lalu **Belum ada projek**, lalu di bawah garis **projek tanpa tenggat**. Induk teratas (misalnya **Pribadi**, **Pekerjaan**) berdiri sendiri, dicetak tebal, dan boleh muncul di kedua bagian dengan isinya masing-masing. **Memilih sebuah induk memuat semua sub-projek di bawahnya.** Kolom cari ada di dalam daftar.
 - **Seret untuk mengatur prioritas dan memindah projek.** Pegang gagang **⋮⋮** di kiri tugas, lalu lepas di atas atau di bawah tugas lain (urutan jadi prioritas, nomor 1, 2, 3 mengikuti) atau di kartu projek lain (tugas pindah projek). Berfungsi dengan mouse dan sentuhan. Dengan keyboard: fokuskan gagang lalu tekan panah atas atau bawah. Esc membatalkan seretan, dan semuanya bisa di-Urungkan.
 - **Catatan disematkan** tampil di kolom kiri (layar lebar) dan dibuka sebagai pop-up berukuran 85% layar, lengkap dengan pilihan projek dan toolbar daftar.
 - Di HP, **Perlu dilihat** dan **Tuang** berupa baris yang bisa dibuka-tutup.
-- **Nanti adalah layar memilah.** Daftar tugas Nanti dikelompokkan per projek, dengan **Belum ada projek** paling atas, dan di kanan ada panel **Taruh ke** (menempel saat digulir): **Hari ini**, enam hari ke depan, dan seluruh projek bertingkat dengan jumlahnya. Seret tugas ke salah satunya (menyalakan tujuan saat melintas), dan semuanya bisa di-Urungkan. **Pilih beberapa** memberi kotak pilih, **Pilih semua** di kepala grup, dan bar untuk memindahkan banyak tugas sekaligus (atau seret salah satunya, dan semua yang terpilih ikut). Di HP, panel kanan diganti **baki tujuan** yang muncul di dasar layar saat kamu mulai menyeret.
+- **Nanti adalah layar memilah.** Daftar tugas Nanti dikelompokkan per projek, dengan **Belum ada projek** paling atas, dan di kanan ada panel **Taruh ke** (menempel saat digulir): **Hari ini**, enam hari ke depan, dan seluruh projek bertingkat dengan jumlahnya. Seret tugas ke salah satunya (menyalakan tujuan saat melintas), dan semuanya bisa di-Urungkan. Di atas daftar ada **filter projek** yang sama seperti di Hari Ini (induk teratas dan urutan tenggatnya), dan tiap tugas punya **ikon tempat sampah** kecil untuk membuangnya (bisa di-Urungkan). Panel kanan **bisa dilipat**: induk dan projek yang punya sub-projek punya panah, ada **Buka semua / Tutup semua**, bagian **Sering dipakai**, dan menahan seretan di atas induk yang tertutup **membukanya sendiri**. **Pilih beberapa** memberi kotak pilih, **Pilih semua** di kepala grup, dan bar untuk memindahkan banyak tugas sekaligus (atau seret salah satunya, dan semua yang terpilih ikut). Di HP, panel kanan diganti **baki tujuan** yang muncul di dasar layar saat kamu mulai menyeret.
 
 
 ### 1. Tangkap dan pilah
@@ -136,12 +136,12 @@ Susunan dua tingkat: **Kerjaan** (misalnya Kantor, Konten, Pribadi) berisi **Pro
 
 <p align="center"><img src="docs/screenshots/dasbor.png" alt="Halaman Projek" width="820"></p>
 
-### 8b. Jadwal, tenggat, dan Minggu
+### 8b. Jadwal dan tenggat
 Dua tanggal **opsional** untuk menata, tanpa pengingat:
 - **Jadwal**: "munculkan tugas ini di Hari Ini pada tanggal itu". Sebelum tanggalnya, tugas menunggu tenang di Nanti. Pada harinya ia pindah sendiri ke Hari Ini.
 - **Tenggat**: penanda batas akhir. Tenggat dekat diberi warna hangat (bukan merah), dan tugas bertenggat tampil lebih dulu di daftar.
 
-Atur dari tombol **Jadwalkan** (di Nanti dan saat memilah) atau dari panel tugas (ketuk **+ langkah**). Halaman **Minggu** menampilkan tujuh hari ke depan: di komputer seret tugas ke hari yang pas, di HP ketuk tugas lalu pilih tanggal. Hari yang terlalu padat diberi catatan lembut, supaya beban bisa diratakan sebelum menumpuk di hari terakhir.
+Atur dari tombol **Jadwalkan** (di Nanti dan saat memilah) atau dari panel tugas (ketuk **+ langkah**). Halaman **Jadwal** menampilkan tujuh hari ke depan: di komputer seret tugas ke hari yang pas, di HP ketuk tugas lalu pilih tanggal. Hari yang terlalu padat diberi catatan lembut, supaya beban bisa diratakan sebelum menumpuk di hari terakhir.
 
 Kartu **Perlu dilihat hari ini** di Hari Ini mengumpulkan tugas bertenggat dekat yang masih di Nanti, dan tugas yang sudah 14 hari diam di Nanti, supaya aman tidak berarti terlupakan. Kartu ini bisa ditutup untuk hari itu.
 

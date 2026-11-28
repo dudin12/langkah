@@ -508,6 +508,18 @@ button.dchip{cursor:pointer}
 .dchip.ok{background:var(--tint);color:var(--accent-d)}
 .h-layerbar{max-width:1280px;margin:0 auto 12px}
 #sidestat:empty{display:none}
+.h-del{flex:0 0 30px;width:30px;height:30px;border:0;background:transparent;color:var(--muted);opacity:.4;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.h-task:hover .h-del,.h-del:focus-visible{opacity:1}
+.h-del:hover{background:var(--warm);color:var(--warm-t)}
+.h-tgth{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h-fold{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;text-align:left;font:inherit;font-weight:700;font-size:14px;padding:8px 4px 4px;color:inherit;cursor:pointer}
+.h-fold small{margin-left:auto;color:var(--muted);font-weight:500}
+.h-tgtrow{display:flex;align-items:center;gap:2px}
+.h-tgtrow .h-tgt{flex:1;min-width:0}
+.h-chv2{flex:0 0 22px;width:22px;height:30px;border:0;background:transparent;color:var(--muted);padding:0;display:flex;align-items:center;justify-content:center}
+.h-chv{display:inline-flex}
+.h-chv svg{width:14px;height:14px;transition:transform .15s}
+.h-chv.open svg{transform:rotate(90deg)}
 .h-cols-l{grid-template-columns:minmax(0,1fr) 320px}
 .h-tgts{position:sticky;top:16px;padding:14px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 32px);overflow:auto}
 .h-tgt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
@@ -624,7 +636,7 @@ function savePref(){try{localStorage.setItem(PREFKEY,JSON.stringify(PREF));}catc
 function canWide(){return window.innerWidth>=1500;}
 function W(){return canWide()&&!PREF.calm;}
 function wrapOpen(){return '<div class="wrap'+(W()?' wide':'')+'">';}
-var ui={sel:{},selMode:false,cap:{proj:'',sched:'',due:''},capPop:'',filter:'today',modal:null,decAll:false,stack:[],ord:{},capDraft:'',quickOpen:false,quickType:'task',quickText:'',weekOff:0,view:'today',cur:null,noteId:null,noteSort:'upd',lastView:'',trailId:null,timerPick:false,overShown:false,exp:{},edit:null,dashOpen:{},dashAll:false,dashF:'open',noteProj:'',todayFilter:'all',doneFilter:'all',laterFilter:'all',capType:'task',noteQ:'',noteDraft:'',noteDraftTitle:'',noteFilter:'all',gq:'',saveErr:false,undo:null,trashConfirm:false,ntask:null,selText:'',fromNote:'',scrollTo:'',convert:null,capProject:'',toast:'',refocus:null};
+var ui={lfilter:'all',tgtOpen:{},sel:{},selMode:false,cap:{proj:'',sched:'',due:''},capPop:'',filter:'today',modal:null,decAll:false,stack:[],ord:{},capDraft:'',quickOpen:false,quickType:'task',quickText:'',weekOff:0,view:'today',cur:null,noteId:null,noteSort:'upd',lastView:'',trailId:null,timerPick:false,overShown:false,exp:{},edit:null,dashOpen:{},dashAll:false,dashF:'open',noteProj:'',todayFilter:'all',doneFilter:'all',laterFilter:'all',capType:'task',noteQ:'',noteDraft:'',noteDraftTitle:'',noteFilter:'all',gq:'',saveErr:false,undo:null,trashConfirm:false,ntask:null,selText:'',fromNote:'',scrollTo:'',convert:null,capProject:'',toast:'',refocus:null};
 
 function load(){
   var r=null; try{r=JSON.parse(localStorage.getItem(KEY));}catch(e){}
@@ -1343,12 +1355,12 @@ function viewHelp(){
       list(['Semua yang belum untuk hari ini ada di sini. Pilih filter kerjaan untuk melihatnya per projek.',
         '<b>Ke Hari Ini</b> memindahkannya saat kamu siap. <b>Buang</b> memindahkannya ke Sampah.',
         'Filter per kerjaan dan per catatan juga ada di sini.'])+go('later','Ke Nanti'),'nanti.webp'],
-    ['jadwal','Jadwal, tenggat, dan Minggu','Menata kapan tugas muncul. Tanpa pengingat, tanpa kewajiban.',
+    ['jadwal','Jadwal dan tenggat','Menata kapan tugas muncul. Tanpa pengingat, tanpa kewajiban.',
       list(['<b>Jadwal</b> artinya "munculkan tugas ini di Hari Ini pada tanggal itu". Sebelum tanggalnya, tugas menunggu tenang di Nanti.',
         '<b>Tenggat</b> hanya penanda batas akhir. Tenggat yang dekat ditandai warna hangat, dan tugas bertenggat tampil lebih dulu di daftar.',
         'Ketuk <b>Jadwalkan</b> di Nanti atau saat memilah, atau buka panel tugas (ketuk <b>+ langkah</b>) untuk mengatur Jadwal dan Tenggat. Keduanya boleh dikosongkan.',
-        'Halaman <b>Minggu</b> menampilkan tujuh hari ke depan. Di komputer, seret tugas ke hari yang pas. Di HP, ketuk tugas lalu pilih tanggal. Hari yang terlalu padat diberi catatan lembut.',
-        'Kartu <b>Perlu dilihat hari ini</b> di Hari Ini mengumpulkan tugas bertenggat dekat dan yang sudah lama diam di Nanti, supaya tidak terlupakan.'])+go('week','Ke Minggu'),null],
+        'Halaman <b>Jadwal</b> menampilkan tujuh hari ke depan. Di komputer, seret tugas ke hari yang pas. Di HP, ketuk tugas lalu pilih tanggal. Hari yang terlalu padat diberi catatan lembut.',
+        'Kartu <b>Perlu dilihat hari ini</b> di Hari Ini mengumpulkan tugas bertenggat dekat dan yang sudah lama diam di Nanti, supaya tidak terlupakan.'])+go('week','Ke Jadwal'),null],
     ['catatan','Catatan','Untuk tulisan panjang: notulen rapat, ide, rencana.',
       steps(['Di <b>Catatan</b>, tulis judul (boleh kosong) dan isinya, lalu tekan <b>Simpan catatan</b>.',
         'Ketuk sebuah catatan untuk membuka halaman detailnya.',
@@ -1574,7 +1586,7 @@ function sidebar(){
     return '<button type="button" data-act="nav" data-view="'+v+'"'+(cls?' class="'+cls+'"':'')+(ui.view===v||(v==='notes'&&ui.view==='note')||(v==='more'&&{settings:1,storage:1,sync:1,notif:1,feedback:1,restore:1,help:1,trash:1,done:1}[ui.view])?' aria-current="page"':'')+'>'+label+n+'</button>';
   }
   return '<aside class="side"><div class="brand">'+LOGO+'<span>Langkah</span></div>'+
-    '<nav class="nav" aria-label="Navigasi utama">'+item('today','Hari Ini')+item('later','Nanti')+item('notes','Catatan')+item('dash','Projek')+item('week','Minggu')+item('search','Cari','desk')+item('more','Lainnya','mob')+'</nav>'+
+    '<nav class="nav" aria-label="Navigasi utama">'+item('today','Hari Ini')+item('later','Nanti')+item('notes','Catatan')+item('dash','Projek')+item('week','Jadwal')+item('search','Cari','desk')+item('more','Lainnya','mob')+'</nav>'+
     '<div class="side-foot">'+sideStatus()+'<div class="fnav">'+(function(){
       var tc=trashCount(), set={settings:1,storage:1,sync:1,notif:1,feedback:1,restore:1};
       function fi(v,l){var on=ui.view===v||(v==='settings'&&set[ui.view]);return '<button type="button" data-act="nav" data-view="'+v+'"'+(on?' aria-current="page"':'')+'>'+l+'</button>';}
@@ -1710,7 +1722,7 @@ function viewTodayOld(){
   if(open.length>3)h+='<div class="soft">Ada '+open.length+' tugas di Hari Ini. Tidak apa-apa, tapi cukup pilih satu untuk dimulai.</div>';
   h+='<section aria-label="Tugas hari ini"><div class="sec-head" style="margin-bottom:12px"><h2>Hari Ini</h2><div class="segs"><span class="segs" aria-hidden="true">'+segs+'</span><span class="small" style="margin-left:6px">'+doneN+' dari '+total+' selesai</span></div></div>'+filterChips(f,'tfilter')+noteSel('today');
   if(f!=='all')h+=filteredBlocks();
-  else if(!total) h+='<div class="empty">Belum ada tugas di Hari Ini.<br>Ketik sesuatu di kolom atas, lalu pilih <b>Hari ini</b> kalau mau dikerjakan sekarang. Atau buka <b>Minggu</b> untuk mengatur kapan tugas-tugasmu muncul.</div>';
+  else if(!total) h+='<div class="empty">Belum ada tugas di Hari Ini.<br>Ketik sesuatu di kolom atas, lalu pilih <b>Hari ini</b> kalau mau dikerjakan sekarang. Atau buka <b>Jadwal</b> untuk mengatur kapan tugas-tugasmu muncul.</div>';
   else if(!tl.filter(noteOK).length)h+='<div class="empty">Tidak ada tugas dari catatan ini di Hari Ini.</div>';
   else h+='<div class="list">'+tl.filter(noteOK).map(function(t){return taskRow(t,'today');}).join('')+'</div>';
   var lc=laterList().length;
@@ -1753,7 +1765,7 @@ function boardHTML(f){
     if(nt.length||(f==='none'&&nl.length))cols.push({key:'none',area:'',name:'Tanpa projek',today:nt,later:nl});
   }
   if(!cols.length)return f==='all'
-    ?'<div class="empty">Belum ada tugas di Hari Ini.<br>Ketik sesuatu di kolom atas, lalu pilih <b>Hari ini</b>. Atau buka <b>Minggu</b> untuk mengatur kapan tugas-tugasmu muncul.</div>'
+    ?'<div class="empty">Belum ada tugas di Hari Ini.<br>Ketik sesuatu di kolom atas, lalu pilih <b>Hari ini</b>. Atau buka <b>Jadwal</b> untuk mengatur kapan tugas-tugasmu muncul.</div>'
     :'<div class="empty">Kerjaan ini belum punya projek. Tambahkan lewat Projek.</div>';
   return '<div class="board">'+cols.map(colHTML).join('')+'</div>';
 }
@@ -1773,7 +1785,15 @@ function viewTodayWide(){
 }
 
 /* ---- Nanti: layar memilah. Daftar di kiri, tujuan (Hari ini, hari, projek) di kanan ---- */
-function laterGroups(){
+function laterAllowed(){
+  var f=ui.lfilter||'all'; if(f==='all')return null;
+  if(f==='none')return {none:true};
+  var set={};
+  if(f.indexOf('a:')===0){projTreeList().forEach(function(p){if(p.areaId===f.slice(2))set[p.id]=1;});}
+  else{set[f]=1; projDesc(f).forEach(function(p){set[p.id]=1;});}
+  return set;
+}
+function laterGroups(all){
   var map={}, order=[], tree={};
   projTreeList().forEach(function(p,i){tree[p.id]=i;});
   S.tasks.forEach(function(t){
@@ -1784,6 +1804,7 @@ function laterGroups(){
   var gs=order.map(function(k){var g=map[k]; g.tasks.sort(taskOrder); g.due=null; g.tasks.forEach(function(t){if(t.due&&(!g.due||t.due<g.due))g.due=t.due;}); return g;});
   function rank(g){return g.key==='none'?0:(g.due?1:2);}
   gs.sort(function(a,b){var ra=rank(a), rb=rank(b); if(ra!==rb)return ra-rb; if(ra===1)return a.due<b.due?-1:(a.due>b.due?1:0); if(ra===2)return (tree[a.key]||0)-(tree[b.key]||0); return 0;});
+  var al=all?null:laterAllowed(); if(al)gs=gs.filter(function(g){return al.none?g.key==='none':!!al[g.key];});
   return gs;
 }
 function selIds(){return Object.keys(ui.sel).filter(function(id){var t=ui.sel[id]&&byId(id);return t&&t.status==='later';});}
@@ -1808,19 +1829,45 @@ function applyDropMany(ids,drop){
   save(); ui.sel={};
   toast((ids.length>1?ids.length+' tugas':'Tugas')+' dipindah ke '+label+'.',function(){restoreTasks(snap);});
 }
+function tgtIsOpen(id){return ui.tgtOpen[id]===undefined?(projTreeList().length<=8):!!ui.tgtOpen[id];}
+function tgtFoldIds(){
+  var tree=projTreeList(), ids=[];
+  S.areas.filter(function(a){return !a.archived;}).forEach(function(a){if(tree.some(function(p){return p.areaId===a.id;}))ids.push(a.id);});
+  tree.forEach(function(p){if(tree.some(function(c){return c.parentId===p.id;}))ids.push(p.id);});
+  return ids;
+}
 function tgtPanel(){
-  var cnt={}; S.tasks.forEach(function(t){if(t.status==='later'&&t.projectId)cnt[t.projectId]=(cnt[t.projectId]||0)+1;});
-  var h='<aside class="h-card h-tgts" aria-label="Taruh ke"><b class="h-h">Taruh ke</b><div class="small">Seret tugas ke sini, atau pilih tugas lalu ketuk tujuan.</div>'+
+  var cnt={}, used={};
+  S.tasks.forEach(function(t){
+    if(!t.projectId)return;
+    if(t.status==='later')cnt[t.projectId]=(cnt[t.projectId]||0)+1;
+    if(t.status!=='done'&&t.status!=='trash')used[t.projectId]=(used[t.projectId]||0)+1;
+  });
+  var tree=projTreeList(), ids=tgtFoldIds(), anyClosed=ids.some(function(id){return !tgtIsOpen(id);});
+  var freq=tree.filter(function(p){return used[p.id];}).sort(function(a,b){return used[b.id]-used[a.id];}).slice(0,4);
+  var h='<aside class="h-card h-tgts" aria-label="Taruh ke"><div class="h-tgth"><b class="h-h">Taruh ke</b>'+(ids.length?'<button type="button" class="lnk" data-act="tgtall">'+(anyClosed?'Buka semua':'Tutup semua')+'</button>':'')+'</div>'+
+    '<div class="small">Seret tugas ke sini, atau pilih tugas lalu ketuk tujuan.</div>'+
     '<button type="button" class="h-tgt" data-drop="today" data-act="tgt" data-key="today"><span>Hari ini</span></button><div class="h-days">';
   for(var i=1;i<=6;i++){var dd=addDays(ymd(),i); h+='<button type="button" class="h-tgt h-day" data-drop="day:'+dd+'" data-act="tgt" data-key="day:'+dd+'">'+esc(fmtYmd(dd).replace(',',''))+'</button>';}
-  h+='</div><div class="h-sect" style="padding-top:10px">Projek</div>';
-  var tree=projTreeList();
+  h+='</div>';
+  if(freq.length){
+    h+='<div class="h-sect" style="padding-top:10px">Sering dipakai</div>';
+    freq.forEach(function(p){h+='<button type="button" class="h-tgt h-pj" data-drop="proj:'+esc(p.id)+'" data-act="tgt" data-key="proj:'+esc(p.id)+'"><span>'+esc(p.name)+'</span></button>';});
+  }
+  h+='<div class="h-sect" style="padding-top:10px">Semua projek</div>';
   S.areas.filter(function(a){return !a.archived;}).forEach(function(a){
     var kids=tree.filter(function(p){return p.areaId===a.id;}); if(!kids.length)return;
-    h+='<div class="h-tgtroot">'+esc(a.name)+'</div>';
+    var sub=kids.reduce(function(n,p){return n+(cnt[p.id]||0);},0), open=tgtIsOpen(a.id);
+    h+='<button type="button" class="h-fold" data-act="tgtopen" data-key="'+esc(a.id)+'" data-exp="'+esc(a.id)+'" aria-expanded="'+(open?'true':'false')+'"><span class="h-chv'+(open?' open':'')+'">'+CHEV+'</span><span>'+esc(a.name)+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
+    if(!open)return;
     kids.forEach(function(p){
-      var dp=projPath(p).length-2;
-      h+='<button type="button" class="h-tgt h-pj" style="padding-left:'+(10+dp*14)+'px" data-drop="proj:'+esc(p.id)+'" data-act="tgt" data-key="proj:'+esc(p.id)+'"><span>'+esc(p.name)+'</span>'+(cnt[p.id]?'<small>'+cnt[p.id]+'</small>':'')+'</button>';
+      var anc=p.parentId, hide=false;
+      while(anc){if(!tgtIsOpen(anc)){hide=true;break;} var pp=projById(anc); anc=pp?pp.parentId:null;}
+      if(hide)return;
+      var dp=projPath(p).length-2, hasKids=tree.some(function(c){return c.parentId===p.id;}), po=tgtIsOpen(p.id);
+      h+='<div class="h-tgtrow" style="padding-left:'+(dp*14)+'px">'+
+        (hasKids?'<button type="button" class="h-chv2" data-act="tgtopen" data-key="'+esc(p.id)+'" data-exp="'+esc(p.id)+'" aria-expanded="'+(po?'true':'false')+'" aria-label="Buka atau tutup isi '+esc(p.name)+'"><span class="h-chv'+(po?' open':'')+'">'+CHEV+'</span></button>':'<span class="h-chv2"></span>')+
+        '<button type="button" class="h-tgt h-pj" data-drop="proj:'+esc(p.id)+'" data-act="tgt" data-key="proj:'+esc(p.id)+'"><span>'+esc(p.name)+'</span>'+(cnt[p.id]?'<small>'+cnt[p.id]+'</small>':'')+'</button></div>';
     });
   });
   h+='<button type="button" class="h-tgt h-pj" data-drop="none" data-act="tgt" data-key="none"><span>Belum ada projek</span></button>'+
@@ -1847,12 +1894,15 @@ function bulkBar(){
   return h+'<button type="button" class="btn-o" data-act="selclr">Selesai memilih</button></div>';
 }
 function viewLater(){
-  var gs=laterGroups(), total=gs.reduce(function(a,g){return a+g.tasks.length;},0), none=gs.filter(function(g){return g.key==='none';})[0];
+  var lf=ui.lfilter||'all';
+  if(lf!=='all'&&lf!=='none'){var ok=(lf.indexOf('a:')===0)?(areaById(lf.slice(2))&&!areaById(lf.slice(2)).archived):(projById(lf)&&projActive(projById(lf))); if(!ok)lf=ui.lfilter='all';}
+  var gs=laterGroups(), none=laterGroups(true).filter(function(g){return g.key==='none';})[0], items=filterItems(true);
   var h='<div class="h-page"><div class="h-top"><div><h1>Nanti</h1><div class="h-clock">Tempat aman untuk yang belum perlu dipikirkan. '+(none?'<b>'+none.tasks.length+' belum ada projek</b>. ':'')+'Seret ke projek atau ke hari.</div></div>'+
     '<button type="button" class="btn-o'+(ui.selMode?' on':'')+'" data-act="selmode" aria-pressed="'+(!!ui.selMode)+'">Pilih beberapa</button></div>';
   if(ui.selMode)h+=bulkBar();
+  h+='<div class="h-filter"><div class="cb wide">'+comboTrig('lfilter','h-sel cb-btn','<span>'+labelOf(items,lf,'Semua')+'</span>'+ico('<path d="M6 9l6 6 6-6"/>',14))+comboPanel('lfilter',items,lf,false)+'</div></div>';
   h+='<div class="h-cols h-cols-l"><div class="h-list">';
-  h+=gs.length?gs.map(function(g){return groupCard(g);}).join(''):'<div class="empty">Nanti masih kosong.<br>Yang kamu tuang di Hari Ini dan belum dipilih akan menunggu di sini.</div>';
+  h+=gs.length?gs.map(function(g){return groupCard(g);}).join(''):'<div class="empty">'+(lf==='all'?'Nanti masih kosong.<br>Yang kamu tuang di Hari Ini dan belum dipilih akan menunggu di sini.':'Tidak ada tugas Nanti di filter ini.')+'</div>';
   return h+'</div>'+tgtPanel()+'</div></div>';
 }
 function viewDone(){
@@ -2379,6 +2429,8 @@ function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 function act(a,d){
   var t=d.id?byId(d.id):null;
   switch(a){
+    case 'tgtopen': ui.tgtOpen[d.key]=!tgtIsOpen(d.key); break;
+    case 'tgtall': var fi=tgtFoldIds(), anyC=fi.some(function(id){return !tgtIsOpen(id);}); fi.forEach(function(id){ui.tgtOpen[id]=anyC;}); break;
     case 'selmode': ui.selMode=!ui.selMode; if(!ui.selMode)ui.sel={}; break;
     case 'selt': ui.sel[d.id]=!ui.sel[d.id]; break;
     case 'selgrp': var sg=laterGroups().filter(function(x){return x.key===d.key;})[0]; if(sg){var selAll=sg.tasks.every(function(t){return ui.sel[t.id];}); sg.tasks.forEach(function(t){ui.sel[t.id]=!selAll;});} break;
@@ -2791,7 +2843,7 @@ function morningBox(){
   return h+'<div class="btns"><button class="btn-o" type="button" data-act="pagiclose">Nanti saja</button></div></section>';
 }
 
-/* ---------- Tampilan Minggu ---------- */
+/* ---------- Tampilan Jadwal (tujuh hari) ---------- */
 function wkCard(t){
   var sub=projLabel(t), id=esc(t.id);
   return '<span class="dwrap wblock"><button type="button" class="wcard" draggable="true" data-wtask="'+id+'" data-act="datepick">'+esc(t.title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'+
@@ -2812,7 +2864,7 @@ function viewWeek(){
       dues.map(function(t){return '<div class="wdue">Tenggat · '+esc(t.title)+'</div>';}).join('')+
       (!ts.length&&!dues.length?'<div class="small wempty">Kosong</div>':'')+'</section>';
   }
-  var h='<div class="wrap wk"><header><h1>Minggu</h1><p class="sub">Lihat beban tiap hari, lalu atur kapan tugas muncul di Hari Ini. Di komputer, seret tugas ke hari yang pas. Di HP, ketuk tugas untuk memilih tanggal.</p></header>'+
+  var h='<div class="wrap wk"><header><h1>Jadwal</h1><p class="sub">Lihat beban tiap hari, lalu atur kapan tugas muncul di Hari Ini. Di komputer, seret tugas ke hari yang pas. Di HP, ketuk tugas untuk memilih tanggal.</p></header>'+
     '<div class="btns" style="align-items:center"><button class="btn-o" type="button" data-act="weekgo" data-key="-1"'+(off<=0?' disabled':'')+'>← Sebelumnya</button>'+
     '<span class="small">'+esc(fmtYmd(start))+' – '+esc(fmtYmd(addDays(start,6)))+'</span>'+
     '<button class="btn-o" type="button" data-act="weekgo" data-key="1"'+(off>=12?' disabled':'')+'>Berikutnya →</button></div>'+
@@ -2965,7 +3017,7 @@ function captureNote(){
 
 /* ====================================================================
    Rumah baru: Hari Ini sebagai satu-satunya halaman utama.
-   Menu lain (Catatan, Nanti, Minggu, Cari, Lainnya) dibuka sebagai lapisan.
+   Menu lain (Catatan, Nanti, Jadwal, Cari, Lainnya) dibuka sebagai lapisan.
    Projek bertingkat lewat `parentId` (opsional); Kerjaan lama tetap jadi akar.
    ==================================================================== */
 var LASTSHIFT=false, PM='';
@@ -3008,7 +3060,7 @@ function dockHTML(){
   var items=[
     ['notes','Catatan','<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7M9 17h5"/>',0],
     ['later','Nanti','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',laterList().length],
-    ['week','Minggu','<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',0],
+    ['week','Jadwal','<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',0],
     ['search','Cari','<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',0],
     ['more','Lainnya','<path d="M5 12h.01M12 12h.01M19 12h.01"/>',0]];
   return items.map(function(x){
@@ -3101,7 +3153,7 @@ function insideItems(){
   return a;
 }
 /* filter: induk teratas berdiri sendiri (tebal); memilihnya memuat semua projek di bawahnya */
-function filterItems(){
+function filterItems(noToday){
   var st=projStats(), tree=projTreeList(), areas=S.areas.filter(function(a){return !a.archived;});
   function dd(d){var n=dayDiff(d);return n<0?'lewat':n+' hari';}
   function rel(pa){return pa.slice(1).join(' \u203a ');}
@@ -3122,7 +3174,7 @@ function filterItems(){
     }
   });
   top.sort(function(x,y){return x.d<y.d?-1:1;});
-  var a=[{v:'today',t:'Hari ini'},{v:'all',t:'Semua'}];
+  var a=noToday?[{v:'all',t:'Semua'}]:[{v:'today',t:'Hari ini'},{v:'all',t:'Semua'}];
   if(top.length){a.push({g:'Projek bertenggat'});top.forEach(function(x){a=a.concat(x.items);});}
   a.push({v:'none',t:'Belum ada projek'});
   if(bot.length){a.push({g:'Projek tanpa tenggat'});bot.forEach(function(x){a=a.concat(x);});}
@@ -3165,6 +3217,7 @@ function comboPick(v){
   if(id==='filter')ui.filter=v;
   else if(id==='cap')ui.cap.proj=v;
   else if(id.indexOf('tk:')===0){var t=byId(id.slice(3)); if(t){t.projectId=v||null;touch(t);save();}}
+  else if(id==='lfilter'){ui.lfilter=v;}
   else if(id==='bulk'){applyDropMany(selIds(),v?'proj:'+v:'none');}
   else if(id==='mnproj'){modalKeep(); if(ui.modal){ui.modal.draft=ui.modal.draft||{};ui.modal.draft.proj=v;ui.modal.nonce=Date.now();}}
   else if(id==='mpin'){modalKeep(); if(ui.modal){ui.modal.sel=v;ui.modal.nonce=Date.now();}}
@@ -3274,7 +3327,7 @@ function tkRow(t,n){
     (ui.view==='later'&&ui.selMode?'<button type="button" class="h-sbox'+(ui.sel[t.id]?' on':'')+'" data-act="selt" data-id="'+id+'" aria-pressed="'+(!!ui.sel[t.id])+'" aria-label="Pilih: '+esc(t.title)+'">'+CHECK_S+'</button>':'<button type="button" class="h-bul'+(done?' on':'')+'" data-act="toggle" data-id="'+id+'" aria-label="'+(done?'Batalkan selesai: ':'Tandai selesai: ')+esc(t.title)+'">'+CHECK_S+'</button>');
   if(editing)h+='<div class="sin h-edit"><label class="sr" for="editt">Nama tugas</label><textarea id="editt" rows="1" data-grow data-enter="savetask" data-id="'+id+'">'+esc(t.title)+'</textarea></div>';
   else h+='<button type="button" class="h-tt" data-act="edittask" data-id="'+id+'" title="Klik untuk mengubah nama">'+esc(t.title)+'</button>';
-  h+=(editing?'':chips)+'<button type="button" class="h-exp" data-act="togglesteps" data-key="'+id+'" data-def="0" aria-expanded="'+(open?'true':'false')+'" aria-label="Buka detail: '+esc(t.title)+'">'+(open?DOWN:CHEV)+'</button></div>';
+  h+=(editing?'':chips)+((done||editing)?'':'<button type="button" class="h-del" data-act="trashtask" data-id="'+id+'" title="Buang" aria-label="Buang: '+esc(t.title)+'">'+ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',16)+'</button>')+'<button type="button" class="h-exp" data-act="togglesteps" data-key="'+id+'" data-def="0" aria-expanded="'+(open?'true':'false')+'" aria-label="Buka detail: '+esc(t.title)+'">'+(open?DOWN:CHEV)+'</button></div>';
   if(open&&!editing){
     h+='<div class="h-open">'+(done?'':'<div class="h-act"><button class="btn-o btn-g nmini" type="button" data-act="start" data-id="'+id+'">'+(isLive(t.id)?'Lanjutkan':'Mulai')+'</button>'+
       (t.status==='today'?'<button class="btn-o nmini" type="button" data-act="postpone" data-id="'+id+'">Tunda</button>':'<button class="btn-o nmini" type="button" data-act="totoday" data-id="'+id+'">Ke Hari Ini</button>')+
@@ -3425,7 +3478,7 @@ setInterval(function(){var e=document.getElementById('hclock'); if(e)e.innerHTML
 
 /* ---- seret untuk mengubah prioritas dan memindah projek (mouse dan sentuhan) ---- */
 function groupTasksNow(key){
-  if(ui.view==='later'){var lg=laterGroups().filter(function(x){return x.key===key;})[0]; return lg?lg.tasks:[];}
+  if(ui.view==='later'){var lg=laterGroups(true).filter(function(x){return x.key===key;})[0]; return lg?lg.tasks:[];}
   var f=ui.filter||'today';
   if(f==='today'||f==='all'||f==='none'){var g=hubGroups(f).filter(function(x){return x.key===key;})[0]; return g?g.tasks:[];}
   if(key==='none')return [];
@@ -3475,6 +3528,7 @@ function dragEnd(apply){
   document.removeEventListener('pointermove',dragMove); document.removeEventListener('pointerup',dragUp); document.removeEventListener('pointercancel',dragCancel);
   if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
   if(d.tray&&d.tray.parentNode)d.tray.parentNode.removeChild(d.tray);
+  clearTimeout(d.ht);
   dragClear(); var r=document.getElementById('task-'+d.id); if(r)r.classList.remove('h-dragging');
   if(apply&&d.on&&d.tgt){
     if(d.tgt.drop)applyDropMany(d.ids,d.tgt.drop);
@@ -3496,6 +3550,11 @@ function dragMove(e){
   d.ghost.style.top=(e.clientY-d.h/2)+'px';
   dragClear(); d.tgt=dragTarget(e.clientX,e.clientY,d);
   if(d.tgt)d.tgt.el.classList.add(d.tgt.cls);
+  var hv=document.elementFromPoint(e.clientX,e.clientY), ex=hv&&hv.closest&&hv.closest('[data-exp]');
+  if(ex){
+    var xid=ex.getAttribute('data-exp');
+    if(d.hv!==xid){d.hv=xid; clearTimeout(d.ht); d.ht=setTimeout(function(){if(DRAG&&DRAG.hv===xid&&!tgtIsOpen(xid)){ui.tgtOpen[xid]=true; render(); var rw=document.getElementById('task-'+DRAG.id); if(rw)rw.classList.add('h-dragging');}},550);}
+  }else if(d.hv){d.hv=null; clearTimeout(d.ht);}
   if(!(d.tgt&&d.tgt.drop)){if(e.clientY<70)window.scrollBy(0,-14); else if(e.clientY>window.innerHeight-(d.tray?110:70))window.scrollBy(0,14);}
 }
 function dragUp(){dragEnd(true);}
