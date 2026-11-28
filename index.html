@@ -508,6 +508,13 @@ button.dchip{cursor:pointer}
 .dchip.ok{background:var(--tint);color:var(--accent-d)}
 .h-layerbar{max-width:1280px;margin:0 auto 12px}
 #sidestat:empty{display:none}
+.h-note .h-nbody{margin:0 0 8px 58px;display:flex;flex-direction:column;gap:6px}
+.h-npv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.h-nmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px;color:var(--muted)}
+.h-pinb{flex:0 0 30px;width:30px;height:30px;border:0;background:transparent;color:var(--muted);opacity:.4;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.h-pinb.on{opacity:1;color:var(--accent)}
+.h-task:hover .h-pinb,.h-pinb:focus-visible{opacity:1}
+.h-note .nbadge{flex:0 0 auto}
 .h-del{flex:0 0 30px;width:30px;height:30px;border:0;background:transparent;color:var(--muted);opacity:.4;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .h-task:hover .h-del,.h-del:focus-visible{opacity:1}
 .h-del:hover{background:var(--warm);color:var(--warm-t)}
@@ -595,6 +602,7 @@ button.dchip{cursor:pointer}
   .h-tuang .h-acc{font-weight:400;color:var(--muted);border:1.5px solid var(--ctl);border-radius:12px;padding:12px 14px;font-size:16px}
   .h-dock{flex-wrap:nowrap;overflow-x:auto;width:100%}
   .h-open{margin-left:8px}
+  .h-note .h-nbody{margin-left:8px}
   .h-cols-l{display:flex;flex-direction:column}.h-tgts{display:none}
   .h-modal.big{width:100vw;height:100vh;border-radius:0}.h-back{padding:0}
 }
@@ -636,7 +644,7 @@ function savePref(){try{localStorage.setItem(PREFKEY,JSON.stringify(PREF));}catc
 function canWide(){return window.innerWidth>=1500;}
 function W(){return canWide()&&!PREF.calm;}
 function wrapOpen(){return '<div class="wrap'+(W()?' wide':'')+'">';}
-var ui={lfilter:'all',tgtOpen:{},sel:{},selMode:false,cap:{proj:'',sched:'',due:''},capPop:'',filter:'today',modal:null,decAll:false,stack:[],ord:{},capDraft:'',quickOpen:false,quickType:'task',quickText:'',weekOff:0,view:'today',cur:null,noteId:null,noteSort:'upd',lastView:'',trailId:null,timerPick:false,overShown:false,exp:{},edit:null,dashOpen:{},dashAll:false,dashF:'open',noteProj:'',todayFilter:'all',doneFilter:'all',laterFilter:'all',capType:'task',noteQ:'',noteDraft:'',noteDraftTitle:'',noteFilter:'all',gq:'',saveErr:false,undo:null,trashConfirm:false,ntask:null,selText:'',fromNote:'',scrollTo:'',convert:null,capProject:'',toast:'',refocus:null};
+var ui={nfilter:'all',lfilter:'all',tgtOpen:{},sel:{},selMode:false,cap:{proj:'',sched:'',due:''},capPop:'',filter:'today',modal:null,decAll:false,stack:[],ord:{},capDraft:'',quickOpen:false,quickType:'task',quickText:'',weekOff:0,view:'today',cur:null,noteId:null,noteSort:'upd',lastView:'',trailId:null,timerPick:false,overShown:false,exp:{},edit:null,dashOpen:{},dashAll:false,dashF:'open',noteProj:'',todayFilter:'all',doneFilter:'all',laterFilter:'all',capType:'task',noteQ:'',noteDraft:'',noteDraftTitle:'',noteFilter:'all',gq:'',saveErr:false,undo:null,trashConfirm:false,ntask:null,selText:'',fromNote:'',scrollTo:'',convert:null,capProject:'',toast:'',refocus:null};
 
 function load(){
   var r=null; try{r=JSON.parse(localStorage.getItem(KEY));}catch(e){}
@@ -1785,8 +1793,9 @@ function viewTodayWide(){
 }
 
 /* ---- Nanti: layar memilah. Daftar di kiri, tujuan (Hari ini, hari, projek) di kanan ---- */
-function laterAllowed(){
-  var f=ui.lfilter||'all'; if(f==='all')return null;
+function laterAllowed(){return projAllowed(ui.lfilter);}
+function projAllowed(f){
+  f=f||'all'; if(f==='all')return null;
   if(f==='none')return {none:true};
   var set={};
   if(f.indexOf('a:')===0){projTreeList().forEach(function(p){if(p.areaId===f.slice(2))set[p.id]=1;});}
@@ -1836,20 +1845,23 @@ function tgtFoldIds(){
   tree.forEach(function(p){if(tree.some(function(c){return c.parentId===p.id;}))ids.push(p.id);});
   return ids;
 }
-function tgtPanel(){
-  var cnt={}, used={};
+function tgtPanel(kind){
+  var isN=kind==='notes', cnt={}, used={};
   S.tasks.forEach(function(t){
     if(!t.projectId)return;
     if(t.status==='later')cnt[t.projectId]=(cnt[t.projectId]||0)+1;
     if(t.status!=='done'&&t.status!=='trash')used[t.projectId]=(used[t.projectId]||0)+1;
   });
+  if(isN){cnt={};used={};S.notes.forEach(function(n){if(n.deleted||!n.projectId)return; cnt[n.projectId]=(cnt[n.projectId]||0)+1; used[n.projectId]=cnt[n.projectId];});}
   var tree=projTreeList(), ids=tgtFoldIds(), anyClosed=ids.some(function(id){return !tgtIsOpen(id);});
   var freq=tree.filter(function(p){return used[p.id];}).sort(function(a,b){return used[b.id]-used[a.id];}).slice(0,4);
   var h='<aside class="h-card h-tgts" aria-label="Taruh ke"><div class="h-tgth"><b class="h-h">Taruh ke</b>'+(ids.length?'<button type="button" class="lnk" data-act="tgtall">'+(anyClosed?'Buka semua':'Tutup semua')+'</button>':'')+'</div>'+
-    '<div class="small">Seret tugas ke sini, atau pilih tugas lalu ketuk tujuan.</div>'+
-    '<button type="button" class="h-tgt" data-drop="today" data-act="tgt" data-key="today"><span>Hari ini</span></button><div class="h-days">';
-  for(var i=1;i<=6;i++){var dd=addDays(ymd(),i); h+='<button type="button" class="h-tgt h-day" data-drop="day:'+dd+'" data-act="tgt" data-key="day:'+dd+'">'+esc(fmtYmd(dd).replace(',',''))+'</button>';}
-  h+='</div>';
+    '<div class="small">Seret '+(isN?'catatan':'tugas')+' ke sini, atau pilih '+(isN?'catatan':'tugas')+' lalu ketuk tujuan.</div>';
+  if(!isN){
+    h+='<button type="button" class="h-tgt" data-drop="today" data-act="tgt" data-key="today"><span>Hari ini</span></button><div class="h-days">';
+    for(var i=1;i<=6;i++){var dd=addDays(ymd(),i); h+='<button type="button" class="h-tgt h-day" data-drop="day:'+dd+'" data-act="tgt" data-key="day:'+dd+'">'+esc(fmtYmd(dd).replace(',',''))+'</button>';}
+    h+='</div>';
+  }
   if(freq.length){
     h+='<div class="h-sect" style="padding-top:10px">Sering dipakai</div>';
     freq.forEach(function(p){h+='<button type="button" class="h-tgt h-pj" data-drop="proj:'+esc(p.id)+'" data-act="tgt" data-key="proj:'+esc(p.id)+'"><span>'+esc(p.name)+'</span></button>';});
@@ -1874,23 +1886,25 @@ function tgtPanel(){
     '<button type="button" class="btn-o" style="width:100%;margin-top:8px" data-act="projnew">+ Projek baru</button></aside>';
   return h;
 }
-function trayHTML(){
-  var cnt={}; S.tasks.forEach(function(t){if(t.status==='later'&&t.projectId)cnt[t.projectId]=(cnt[t.projectId]||0)+1;});
+function trayHTML(kind){
+  var isN=kind==='notes', cnt={};
+  if(isN)S.notes.forEach(function(n){if(!n.deleted&&n.projectId)cnt[n.projectId]=(cnt[n.projectId]||0)+1;});
+  else S.tasks.forEach(function(t){if(t.status==='later'&&t.projectId)cnt[t.projectId]=(cnt[t.projectId]||0)+1;});
   var pr=projTreeList().sort(function(a,b){return (cnt[b.id]||0)-(cnt[a.id]||0);}).slice(0,8);
   function c(drop,l){return '<span class="h-tgt" data-drop="'+esc(drop)+'">'+l+'</span>';}
-  var h=c('today','Hari ini')+c('day:'+addDays(ymd(),1),'Besok');
+  var h=isN?'':c('today','Hari ini')+c('day:'+addDays(ymd(),1),'Besok');
   pr.forEach(function(p){h+=c('proj:'+p.id,esc(p.name));});
   return h+c('none','Belum ada projek');
 }
-function bulkBar(){
-  var n=selIds().length;
-  var h='<div class="h-card h-bulk" role="toolbar" aria-label="Aksi untuk tugas terpilih"><b>'+n+' dipilih</b>';
+function bulkBar(kind){
+  var isN=kind==='notes', n=(isN?selNoteIds():selIds()).length;
+  var h='<div class="h-card h-bulk" role="toolbar" aria-label="Aksi untuk yang terpilih"><b>'+n+' dipilih</b>';
   if(n){
-    h+='<div class="cb">'+comboTrig('bulk','btn-o cb-btn','<span>Pindahkan ke\u2026</span>'+ico('<path d="M6 9l6 6 6-6"/>',14))+comboPanel('bulk',assignItems(),'__',false)+'</div>'+
-      '<button type="button" class="btn-o" data-act="tgt" data-key="today">Hari ini</button>'+
-      '<span class="dwrap"><button type="button" class="btn-o" data-act="datepick">Jadwalkan</button><input type="date" class="dhid" tabindex="-1" aria-hidden="true" min="'+ymd()+'" data-change="bulkdate"></span>'+
-      '<button type="button" class="btn-o" data-act="bulkbuang">Buang</button>';
-  }else h+='<span class="small">Ketuk tugas untuk memilih, atau "Pilih semua" di kepala grup.</span>';
+    h+='<div class="cb">'+comboTrig(isN?'nbulk':'bulk','btn-o cb-btn','<span>Pindahkan ke\u2026</span>'+ico('<path d="M6 9l6 6 6-6"/>',14))+comboPanel(isN?'nbulk':'bulk',assignItems(),'__',false)+'</div>';
+    if(!isN)h+='<button type="button" class="btn-o" data-act="tgt" data-key="today">Hari ini</button>'+
+      '<span class="dwrap"><button type="button" class="btn-o" data-act="datepick">Jadwalkan</button><input type="date" class="dhid" tabindex="-1" aria-hidden="true" min="'+ymd()+'" data-change="bulkdate"></span>';
+    h+='<button type="button" class="btn-o" data-act="'+(isN?'bulknotedel':'bulkbuang')+'">'+(isN?'Hapus':'Buang')+'</button>';
+  }else h+='<span class="small">Ketuk '+(isN?'catatan':'tugas')+' untuk memilih, atau "Pilih semua" di kepala grup.</span>';
   return h+'<button type="button" class="btn-o" data-act="selclr">Selesai memilih</button></div>';
 }
 function viewLater(){
@@ -1978,8 +1992,11 @@ function noteProjChip(n){
   return '<select class="tsel'+(projLabel(n)?'':' none')+'" data-change="noteproj" data-id="'+n.id+'" aria-label="Projek untuk catatan" style="width:'+w+'ch">'+projOptionsFlat(projLabel(n)?n.projectId:null)+'</select>';
 }
 function noteMatches(n){
-  var st=noteState(n);
-  if(ui.noteProj&&!(n.projectId===ui.noteProj||noteTasks(n).some(function(t){return t.projectId===ui.noteProj;})))return false;
+  var st=noteState(n), al=projAllowed(ui.nfilter);
+  if(al){
+    var pp=n.projectId?projById(n.projectId):null, pj=(pp&&projActive(pp))?n.projectId:null;
+    if(al.none){if(pj)return false;}else if(!pj||!al[pj])return false;
+  }
   if(ui.noteFilter==='plain'&&st.k!=='plain')return false;
   if(ui.noteFilter==='jalan'&&st.k!=='jalan')return false;
   if(ui.noteFilter==='tuntas'&&st.k!=='tuntas')return false;
@@ -2011,7 +2028,7 @@ function viewNote(){
   var n=noteById(ui.noteId); if(!n||n.deleted){ui.view='notes';return viewNotes();}
   var editing=ui.edit&&ui.edit.type==='note'&&ui.edit.id===n.id;
   var st=noteState(n), title=noteTitle(n), body=noteBody(n);
-  var h=wrapOpen()+'<button class="back" type="button" data-act="nav" data-view="notes">'+BACK+'Semua catatan</button>';
+  var h=wrapOpen()+'<button class="back" type="button" data-act="back">'+BACK+(ui.stack.length&&ui.stack[ui.stack.length-1]==='search'?'Hasil pencarian':'Semua catatan')+'</button>';
   var meta='<div class="small">Dibuat '+esc(fmtDT(n.createdAt||n.updatedAt))+' · Diubah '+esc(fmtDT(n.updatedAt))+'</div>';
   if(editing){
     h+='<article class="note ndetail nedit" id="note-'+n.id+'">'+meta+
@@ -2036,45 +2053,72 @@ function viewNote(){
   h+=noteTaskForm(n)+'</section>';
   return h+'</div>';
 }
+/* ---- Catatan: daftar per projek, seret ke projek, pilih banyak (seperti Nanti) ---- */
+function noteCmp(a,b){
+  if(!!a.pinned!==!!b.pinned)return a.pinned?-1:1;
+  var sk=ui.noteSort;
+  if(sk==='upd')return a.updatedAt<b.updatedAt?1:-1;
+  var x=a.createdAt||a.updatedAt, y=b.createdAt||b.updatedAt;
+  return sk==='old'?(x<y?-1:1):(x<y?1:-1);
+}
+function noteGroups(all){
+  var tree={}, map={}, order=[]; projTreeList().forEach(function(p,i){tree[p.id]=i;});
+  S.notes.filter(function(n){return !n.deleted&&(all||noteMatches(n));}).sort(noteCmp).forEach(function(n){
+    var p=n.projectId?projById(n.projectId):null; if(p&&!projActive(p))p=null;
+    var k=p?p.id:'none'; if(!map[k]){map[k]={key:k,p:p,tasks:[]};order.push(k);} map[k].tasks.push(n);
+  });
+  var gs=order.map(function(k){return map[k];});
+  gs.sort(function(a,b){var ra=a.key==='none'?0:1, rb=b.key==='none'?0:1; if(ra!==rb)return ra-rb; return (tree[a.key]||0)-(tree[b.key]||0);});
+  return gs;
+}
+function selNoteIds(){return Object.keys(ui.sel).filter(function(id){var n=ui.sel[id]&&noteById(id);return n&&!n.deleted;});}
+function applyNoteDrop(ids,drop){
+  ids=ids.filter(function(id){var n=noteById(id);return n&&!n.deleted;}); if(!ids.length)return;
+  var key=drop.indexOf('proj:')===0?drop.slice(5):'none';
+  var snap=ids.map(function(id){return {id:id,p:noteById(id).projectId||null};});
+  ids.forEach(function(id){noteById(id).projectId=key==='none'?null:key;});
+  save(); ui.sel={};
+  var pj=key==='none'?null:projById(key);
+  toast((ids.length>1?ids.length+' catatan':'Catatan')+' dipindah ke '+(pj?projPathText(pj):'Belum ada projek')+'.',function(){snap.forEach(function(r){var n=noteById(r.id); if(n)n.projectId=r.p;});});
+}
+function nRow(n){
+  var id=esc(n.id), st=noteState(n), picked=ui.selMode&&ui.sel[n.id];
+  var pv=noteBody(n).replace(/\s+/g,' ').slice(0,170), pp=n.projectId?projById(n.projectId):null; if(pp&&!projActive(pp))pp=null;
+  var title=noteTitle(n);
+  return '<div class="h-task h-note'+(picked?' picked':'')+'" id="task-'+id+'" data-tid="'+id+'"><div class="h-trow">'+
+    '<button type="button" class="h-grip" id="gr-'+id+'" data-gid="'+id+'" aria-label="Pindahkan: '+esc(title)+' (seret)"><svg width="14" height="22" viewBox="0 0 14 24" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="6" r="1.6"/><circle cx="10" cy="6" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="10" cy="18" r="1.6"/></g></svg></button>'+
+    (ui.selMode?'<button type="button" class="h-sbox'+(picked?' on':'')+'" data-act="selt" data-id="'+id+'" aria-pressed="'+(!!picked)+'" aria-label="Pilih: '+esc(title)+'">'+CHECK_S+'</button>':'')+
+    '<button type="button" class="h-tt" data-act="notemodal" data-id="'+id+'" title="Buka catatan">'+esc(title)+'</button>'+noteBadge(st)+
+    '<button type="button" class="h-pinb'+(n.pinned?' on':'')+'" data-act="notepin" data-id="'+id+'" aria-pressed="'+(!!n.pinned)+'" title="'+(n.pinned?'Lepas sematan':'Sematkan')+'" aria-label="'+(n.pinned?'Lepas sematan: ':'Sematkan: ')+esc(title)+'">'+ico('<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/>',16)+'</button>'+
+    '<button type="button" class="h-del" data-act="notedel" data-id="'+id+'" title="Hapus" aria-label="Hapus: '+esc(title)+'">'+ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',16)+'</button></div>'+
+    '<div class="h-nbody">'+(pv?'<div class="h-npv">'+esc(pv)+'</div>':'')+
+    '<div class="h-nmeta"><div class="cb">'+comboTrig('nt:'+n.id,'tsel'+(pp?'':' none'),esc(pp?projPathText(pp):'+ projek'))+comboPanel('nt:'+n.id,assignItems(),n.projectId||'',false)+'</div><span>Dibuat '+esc(fmtDT(n.createdAt||n.updatedAt))+' \u00b7 Diubah '+esc(fmtDT(n.updatedAt))+'</span></div></div></div>';
+}
+function noteGroupCard(g){
+  var k=esc(g.key);
+  return '<section class="h-grp" data-gkey="'+k+'"><div class="h-gh"><div class="h-crumb">'+crumbHTML(g.p)+'</div>'+(ui.selMode?'<button type="button" class="lnk" data-act="selgrp" data-key="'+k+'">Pilih semua</button>':'')+'<span class="h-cnt">'+g.tasks.length+' catatan</span></div>'+g.tasks.map(nRow).join('')+'</section>';
+}
 function viewNotes(){
+  var nf=ui.nfilter||'all';
+  if(nf!=='all'&&nf!=='none'){var okf=(nf.indexOf('a:')===0)?(areaById(nf.slice(2))&&!areaById(nf.slice(2)).archived):(projById(nf)&&projActive(projById(nf))); if(!okf)nf=ui.nfilter='all';}
   var all=S.notes.filter(function(n){return !n.deleted;});
   var cP=all.filter(function(n){return noteState(n).k==='plain';}).length, cJ=all.filter(function(n){return noteState(n).k==='jalan';}).length, cT=all.filter(function(n){return noteState(n).k==='tuntas';}).length;
-  var sk=ui.noteSort;
-  var list=all.filter(noteMatches).sort(function(a,b){
-    if(!!a.pinned!==!!b.pinned)return a.pinned?-1:1;
-    if(sk==='upd')return a.updatedAt<b.updatedAt?1:-1;
-    var x=a.createdAt||a.updatedAt, y=b.createdAt||b.updatedAt;
-    return sk==='old'?(x<y?-1:1):(x<y?1:-1);
-  });
-  var hasProj=S.projects.some(function(p){return !p.archived;});
-  var h=wrapOpen()+'<header><h1>Catatan</h1><p class="sub">Tempat menulis bebas, sepanjang apa pun. Kalau ada yang mau dikerjakan, buat tugasnya dari dalam catatan.</p></header>'+
-    '<div class="compose"><label class="sr" for="newnotetitle">Judul catatan (opsional)</label>'+
-    '<input id="newnotetitle" class="ntitle-in" type="text" autocomplete="off" placeholder="Judul (boleh dikosongkan)" value="'+esc(ui.noteDraftTitle)+'" data-input="newnotetitle" data-ctrl="note-new">'+
-    '<label class="sr" for="newnote">Catatan baru</label>'+
-    listTool('newnote')+'<textarea id="newnote" class="nt-area" data-list data-input="newnote" data-ctrl="note-new" placeholder="Tumpahkan apa saja di sini. Boleh panjang.">'+esc(ui.noteDraft)+'</textarea>'+
-    '<div class="btns">'+(hasProj?'<select id="newnoteproj" class="psel" aria-label="Projek (opsional)">'+projOptions(ui.capProject)+'</select>':'')+
-    '<button class="btn" type="button" data-act="notesave">Simpan catatan</button><span class="small">atau Ctrl+Enter</span></div></div>';
-  if(all.length){
-    function chip(k,l){return '<button type="button" class="fchip" data-act="nfilter" data-key="'+k+'" aria-pressed="'+(ui.noteFilter===k?'true':'false')+'">'+l+'</button>';}
-    var pset={}; all.forEach(function(n){if(n.projectId)pset[n.projectId]=1;noteTasks(n).forEach(function(t){if(t.projectId)pset[t.projectId]=1;});});
-    if(ui.noteProj&&!pset[ui.noteProj])ui.noteProj='';
-    var pOpts='<option value="">Semua projek</option>';
-    S.areas.filter(function(a){return !a.archived;}).forEach(function(a){
-      var ps=S.projects.filter(function(p){return p.areaId===a.id&&!p.archived&&pset[p.id];}); if(!ps.length)return;
-      pOpts+='<optgroup label="'+esc(a.name)+'">'+ps.map(function(p){return '<option value="'+p.id+'"'+(p.id===ui.noteProj?' selected':'')+'>'+esc(p.name)+'</option>';}).join('')+'</optgroup>';
-    });
-    h+='<div class="filters" role="group" aria-label="Filter status catatan">'+chip('all','Semua')+chip('plain','Catatan saja ('+cP+')')+chip('jalan','Berjalan ('+cJ+')')+chip('tuntas','Tuntas ('+cT+')')+
-      (Object.keys(pset).length?'<label class="sr" for="noteprojf">Filter projek</label><select id="noteprojf" class="psel" data-change="noteprojf" style="height:40px">'+pOpts+'</select>':'')+'</div>';
-    h+='<div class="filters"><div class="sin" style="flex:1 1 260px"><label class="sr" for="nsearch">Cari catatan</label><input id="nsearch" type="search" autocomplete="off" placeholder="Cari catatan\u2026" value="'+esc(ui.noteQ)+'" data-input="nsearch"></div>'+
-      '<label class="sr" for="nsort">Urutkan catatan</label><select id="nsort" class="psel nsort" data-change="nsort">'+
-      [['upd','Urutkan: terakhir diubah'],['new','Urutkan: terbaru dibuat'],['old','Urutkan: terlama dibuat']].map(function(o){return '<option value="'+o[0]+'"'+(ui.noteSort===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
-  }
-  if(!all.length)h+='<div class="empty">Belum ada catatan. Tulis apa saja di atas.</div>';
-  else if(!list.length)h+='<div class="empty">'+(ui.noteFilter==='plain'?'Semua catatan sudah punya tugas.':ui.noteFilter==='jalan'?'Belum ada catatan yang sedang berjalan.':ui.noteFilter==='tuntas'?'Belum ada catatan yang tuntas.':'Tidak ada catatan yang cocok.')+'</div>';
-  else h+='<div class="'+(W()?'masonry':'list')+'">'+list.map(noteRow).join('')+'</div>';
-  return h+'</div>';
+  var gs=noteGroups(), items=filterItems(true), noneN=noteGroups(true).filter(function(g){return g.key==='none';})[0];
+  var preset=(nf!=='all'&&nf!=='none'&&nf.indexOf('a:')!==0)?nf:'';
+  function chip(k,l){return '<button type="button" class="fchip" data-act="nfilter" data-key="'+k+'" aria-pressed="'+(ui.noteFilter===k?'true':'false')+'">'+l+'</button>';}
+  var h='<div class="h-page"><div class="h-top"><div><h1>Catatan</h1><div class="h-clock">Tempat menulis bebas, sepanjang apa pun.'+(noneN?' <b>'+noneN.tasks.length+' belum ada projek</b>.':'')+' Seret catatan ke projek.</div></div>'+
+    '<div class="btns"><button type="button" class="btn" data-act="notenew" data-key="'+esc(preset)+'">+ Tambah catatan</button><button type="button" class="btn-o'+(ui.selMode?' on':'')+'" data-act="selmode" aria-pressed="'+(!!ui.selMode)+'">Pilih beberapa</button></div></div>';
+  if(ui.selMode)h+=bulkBar('notes');
+  h+='<div class="filters" role="group" aria-label="Filter status catatan">'+chip('all','Semua')+chip('plain','Catatan saja ('+cP+')')+chip('jalan','Berjalan ('+cJ+')')+chip('tuntas','Tuntas ('+cT+')')+'</div>';
+  h+='<div class="h-filter"><div class="cb wide">'+comboTrig('nfilter','h-sel cb-btn','<span>'+labelOf(items,nf,'Semua')+'</span>'+ico('<path d="M6 9l6 6 6-6"/>',14))+comboPanel('nfilter',items,nf,false)+'</div>'+
+    '<div class="sin" style="flex:1 1 220px;max-width:360px"><label class="sr" for="nsearch">Cari catatan</label><input id="nsearch" type="search" autocomplete="off" placeholder="Cari catatan\u2026" value="'+esc(ui.noteQ)+'" data-input="nsearch"></div>'+
+    '<label class="sr" for="nsort">Urutkan catatan</label><select id="nsort" class="psel nsort" data-change="nsort">'+[['upd','Urutkan: terakhir diubah'],['new','Urutkan: terbaru dibuat'],['old','Urutkan: terlama dibuat']].map(function(o){return '<option value="'+o[0]+'"'+(ui.noteSort===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
+  h+='<div class="h-cols h-cols-l"><div class="h-list">';
+  if(!all.length)h+='<div class="empty">Belum ada catatan. Tekan <b>+ Tambah catatan</b>.</div>';
+  else if(!gs.length)h+='<div class="empty">Tidak ada catatan yang cocok.</div>';
+  else h+=gs.map(noteGroupCard).join('');
+  return h+'</div>'+tgtPanel('notes')+'</div></div>';
 }
-
 /* --- Projek (dulu Dasbor) --- */
 function addInput(id,kind,placeholder,idAttr){
   return '<div class="addrow"><div class="sin"><label class="sr" for="'+idAttr+'">'+esc(placeholder)+'</label><textarea id="'+idAttr+'" rows="1" data-grow autocomplete="off" placeholder="'+esc(placeholder)+'" data-enter="'+kind+'"'+(id?' data-id="'+id+'"':'')+'></textarea><button class="addbtn" type="button" data-act="enterbtn" data-key="'+idAttr+'">Tambah</button></div></div>';
@@ -2212,6 +2256,7 @@ function restoreView(){
 }
 function render(){
   sessCleanup();
+  if(ui.view==='today'&&ui.stack.length)ui.stack=[];
   if(ui.view==='focus'&&!F())ui.view='today';
   var root=document.getElementById('root'), body;
   if(ui.view==='focus')body=viewFocus();
@@ -2433,9 +2478,12 @@ function act(a,d){
     case 'tgtall': var fi=tgtFoldIds(), anyC=fi.some(function(id){return !tgtIsOpen(id);}); fi.forEach(function(id){ui.tgtOpen[id]=anyC;}); break;
     case 'selmode': ui.selMode=!ui.selMode; if(!ui.selMode)ui.sel={}; break;
     case 'selt': ui.sel[d.id]=!ui.sel[d.id]; break;
-    case 'selgrp': var sg=laterGroups().filter(function(x){return x.key===d.key;})[0]; if(sg){var selAll=sg.tasks.every(function(t){return ui.sel[t.id];}); sg.tasks.forEach(function(t){ui.sel[t.id]=!selAll;});} break;
+    case 'selgrp': var sg=(ui.view==='notes'?noteGroups():laterGroups()).filter(function(x){return x.key===d.key;})[0]; if(sg){var selAll=sg.tasks.every(function(t){return ui.sel[t.id];}); sg.tasks.forEach(function(t){ui.sel[t.id]=!selAll;});} break;
     case 'selclr': ui.sel={}; ui.selMode=false; break;
-    case 'tgt': var ti=selIds(); if(!ti.length){toast('Pilih tugas dulu (tombol Pilih beberapa), atau seret tugas ke sini.');break;} applyDropMany(ti,d.key); break;
+    case 'tgt':
+      if(ui.view==='notes'){var tn=selNoteIds(); if(!tn.length){toast('Pilih catatan dulu (tombol Pilih beberapa), atau seret catatan ke sini.');break;} applyNoteDrop(tn,d.key); break;}
+      var ti=selIds(); if(!ti.length){toast('Pilih tugas dulu (tombol Pilih beberapa), atau seret tugas ke sini.');break;} applyDropMany(ti,d.key); break;
+    case 'bulknotedel': var bn=selNoteIds(); if(bn.length){bn.forEach(function(id){var n=noteById(id); n.deleted=true; n.deletedAt=now();}); save(); ui.sel={}; toast(bn.length+' catatan dihapus.',function(){bn.forEach(function(id){restoreNote(id);});});} break;
     case 'bulkbuang': var bi=selIds(); if(bi.length){bi.forEach(function(id){setStatus(byId(id),'trash');}); save(); ui.sel={}; toast(bi.length+' tugas dibuang.',function(){bi.forEach(function(id){restoreTask(id);});});} break;
     case 'comboopen':
       if(ui.combo&&ui.combo.id===d.key)comboClose();
@@ -2443,7 +2491,7 @@ function act(a,d){
       break;
     case 'combopick': comboPick(d.key); break;
     case 'grpaddbtn': var gta=document.getElementById('ga-'+d.key); if(gta)onEnter('grpadd',gta,{id:d.key}); return;
-    case 'back': if(ui.stack.length){try{history.back();return;}catch(x){}} ui.view='today'; ui.stack=[]; ui.edit=null; break;
+    case 'back': if(ui.stack.length)jumpTo(ui.stack.length-1); else ui.view=(ui.view==='note')?'notes':'today'; ui.edit=null; ui.selMode=false; ui.sel={}; ui.combo=null; break;
     case 'acc': PREF['acc_'+d.key]=!accOpen(d.key); savePref(); if(d.key==='tuang'&&accOpen('tuang'))ui.refocus='capture'; break;
     case 'decall': ui.decAll=!ui.decAll; break;
     case 'capjad': ui.capPop=ui.capPop==='jad'?'':'jad'; break;
@@ -2460,8 +2508,7 @@ function act(a,d){
     case 'projcreate': projCreate(); return;
     case 'projarch': var pa=projById(d.id); if(pa){ui.filter='today';delProj(pa);} break;
     case 'nav':
-      if(d.view!==ui.view){if(d.view==='today')ui.stack=[]; else ui.stack.push(ui.view); try{history.pushState({v:d.view},'');}catch(x){}}
-      ui.view=d.view; ui.selMode=false; ui.sel={}; ui.edit=null; ui.ntask=null; ui.trashConfirm=false; if(d.view==='search')ui.refocus='gsearch'; break;
+      goView(d.view); ui.selMode=false; ui.sel={}; ui.edit=null; ui.ntask=null; ui.trashConfirm=false; if(d.view==='search')ui.refocus='gsearch'; break;
     case 'triage':
       if(!t)break;
       if(d.to==='today'){setStatus(t,'today');toast('Masuk Hari Ini.');}
@@ -2564,12 +2611,12 @@ function act(a,d){
     case 'ntaskopen': ui.ntask={id:d.id,title:ui.selText||''}; ui.selText=''; ui.exp['note:'+d.id]=true; ui.edit=null; ui.refocus='nttitle'; break;
     case 'ntaskcancel': ui.ntask=null; break;
     case 'ntaskgo': createNoteTask(d.to); return;
-    case 'opennote': if(noteById(d.id)){ui.view='note'; ui.noteId=d.id; ui.edit=null; ui.ntask=null;} break;
+    case 'opennote': if(ui.modal)modalClose(); if(noteById(d.id)){goView('note'); ui.noteId=d.id; ui.edit=null; ui.ntask=null;} break;
     case 'gototask':
       var gt=byId(d.id); if(!gt)break;
-      ui.view=gt.status==='done'?'done':(gt.status==='later'?'later':'today'); ui.fromNote=''; ui.todayFilter='all'; ui.doneFilter='all'; ui.scrollTo='task-'+gt.id; break;
+      goView(gt.status==='done'?'done':(gt.status==='later'?'later':'today')); ui.fromNote=''; ui.todayFilter='all'; ui.doneFilter='all'; ui.scrollTo='task-'+gt.id; break;
     case 'notepin': var np=noteById(d.id); if(np){np.pinned=!np.pinned;save();} break;
-    case 'notedel': var nd=noteById(d.id); if(nd){delNote(nd); if(ui.view==='note'&&ui.noteId===nd.id)ui.view='notes';} break;
+    case 'notedel': var nd=noteById(d.id); if(nd){delNote(nd); if(ui.view==='note'&&ui.noteId===nd.id)goView('notes');} break;
     case 'stepdone':
       var cf=F(), ft=cf&&byId(cf.id); if(!ft)break;
       var cs=curStep(ft);
@@ -3218,6 +3265,9 @@ function comboPick(v){
   else if(id==='cap')ui.cap.proj=v;
   else if(id.indexOf('tk:')===0){var t=byId(id.slice(3)); if(t){t.projectId=v||null;touch(t);save();}}
   else if(id==='lfilter'){ui.lfilter=v;}
+  else if(id==='nfilter'){ui.nfilter=v;}
+  else if(id==='nbulk'){applyNoteDrop(selNoteIds(),v?'proj:'+v:'none');}
+  else if(id.indexOf('nt:')===0){var nt=noteById(id.slice(3)); if(nt){nt.projectId=v||null; save();}}
   else if(id==='bulk'){applyDropMany(selIds(),v?'proj:'+v:'none');}
   else if(id==='mnproj'){modalKeep(); if(ui.modal){ui.modal.draft=ui.modal.draft||{};ui.modal.draft.proj=v;ui.modal.nonce=Date.now();}}
   else if(id==='mpin'){modalKeep(); if(ui.modal){ui.modal.sel=v;ui.modal.nonce=Date.now();}}
@@ -3473,7 +3523,25 @@ function projCreate(){
   if(nf){ui.filter=nf;toast('Projek dibuat.');}
   ui.modal=null; PM=''; save(); render();
 }
-window.addEventListener('popstate',function(){ui.view=ui.stack.pop()||'today';ui.edit=null;ui.ntask=null;ui.modal=null;render();});
+/* Riwayat halaman: ui.stack berisi halaman-halaman induk (sebelum halaman sekarang), dan tiap entri riwayat browser
+   membawa kedalamannya. Kembali selalu menuju halaman induk, tidak pernah ke halaman yang baru saja ditinggalkan. */
+function jumpTo(k){
+  var trail=ui.stack.concat([ui.view]); if(k<0||k>=trail.length)return;
+  var steps=trail.length-1-k; ui.view=trail[k]; ui.stack=trail.slice(0,k);
+  if(steps>0){try{history.go(-steps);}catch(e){}}
+}
+function goView(v){
+  if(v===ui.view)return;
+  if(v==='today'){var n=ui.stack.length; ui.stack=[]; ui.view='today'; if(n>0){try{history.go(-n);}catch(e){}} return;}
+  var k=ui.stack.indexOf(v); if(k>=0){jumpTo(k);return;}
+  ui.stack.push(ui.view); ui.view=v;
+  try{history.pushState({d:ui.stack.length},'');}catch(e){}
+}
+window.addEventListener('popstate',function(e){
+  var k=(e.state&&typeof e.state.d==='number')?e.state.d:0, trail=ui.stack.concat([ui.view]);
+  if(k<trail.length){ui.view=trail[k];ui.stack=trail.slice(0,k);}else{ui.view='today';ui.stack=[];}
+  ui.edit=null;ui.ntask=null;ui.modal=null;ui.combo=null;render();
+});
 setInterval(function(){var e=document.getElementById('hclock'); if(e)e.innerHTML=clockHTML();},15000);
 
 /* ---- seret untuk mengubah prioritas dan memindah projek (mouse dan sentuhan) ---- */
@@ -3530,7 +3598,9 @@ function dragEnd(apply){
   if(d.tray&&d.tray.parentNode)d.tray.parentNode.removeChild(d.tray);
   clearTimeout(d.ht);
   dragClear(); var r=document.getElementById('task-'+d.id); if(r)r.classList.remove('h-dragging');
-  if(apply&&d.on&&d.tgt){
+  if(apply&&d.on&&d.tgt&&ui.view==='notes'){
+    applyNoteDrop(d.ids,d.tgt.drop?d.tgt.drop:(d.tgt.key==='none'?'none':'proj:'+d.tgt.key)); render();
+  }else if(apply&&d.on&&d.tgt){
     if(d.tgt.drop)applyDropMany(d.ids,d.tgt.drop);
     else if(d.ids.length>1)applyDropMany(d.ids,d.tgt.key==='none'?'none':'proj:'+d.tgt.key);
     else moveTask(d.id,d.tgt.key,d.tgt.before);
@@ -3543,9 +3613,9 @@ function dragMove(e){
     if(Math.abs(e.clientX-d.sx)+Math.abs(e.clientY-d.sy)<6)return;
     d.on=true; var rr=d.row.getBoundingClientRect(); d.h=rr.height;
     var g=d.row.cloneNode(true); g.removeAttribute('id'); g.className='h-ghost'; g.style.width=rr.width+'px'; g.style.left=rr.left+'px';
-    if(d.ids.length>1)g.innerHTML='<div class="h-trow"><b>'+d.ids.length+' tugas</b></div>';
+    if(d.ids.length>1)g.innerHTML='<div class="h-trow"><b>'+d.ids.length+(ui.view==='notes'?' catatan':' tugas')+'</b></div>';
     document.body.appendChild(g); d.ghost=g; d.row.classList.add('h-dragging');
-    if(ui.view==='later'&&isNarrow()){var tr=document.createElement('div'); tr.className='h-tray'; tr.innerHTML=trayHTML(); document.body.appendChild(tr); d.tray=tr;}
+    if((ui.view==='later'||ui.view==='notes')&&isNarrow()){var tr=document.createElement('div'); tr.className='h-tray'; tr.innerHTML=trayHTML(ui.view==='notes'?'notes':''); document.body.appendChild(tr); d.tray=tr;}
   }
   d.ghost.style.top=(e.clientY-d.h/2)+'px';
   dragClear(); d.tgt=dragTarget(e.clientX,e.clientY,d);
@@ -3563,7 +3633,8 @@ document.addEventListener('pointerdown',function(e){
   var g=e.target.closest&&e.target.closest('.h-grip'); if(!g||(e.button>0&&e.pointerType==='mouse'))return;
   var row=g.closest('.h-task'); if(!row)return;
   e.preventDefault();
-  var gid=g.getAttribute('data-gid'), ids=(ui.view==='later'&&ui.selMode&&ui.sel[gid])?selIds():[gid];
+  var gid=g.getAttribute('data-gid'), ids=(ui.selMode&&ui.sel[gid])?(ui.view==='notes'?selNoteIds():(ui.view==='later'?selIds():[gid])):[gid];
+  if(!ids.length)ids=[gid];
   DRAG={id:gid,ids:ids,row:row,sx:e.clientX,sy:e.clientY,on:false,ghost:null,tgt:null};
   document.addEventListener('pointermove',dragMove); document.addEventListener('pointerup',dragUp); document.addEventListener('pointercancel',dragCancel);
 });
