@@ -57,6 +57,7 @@ Tampilannya sengaja dibuat tenang dan tidak menuntut. Itu membantu semua orang, 
 - **Seret untuk mengatur prioritas dan memindah projek.** Pegang gagang **⋮⋮** di kiri tugas, lalu lepas di atas atau di bawah tugas lain (urutan jadi prioritas, nomor 1, 2, 3 mengikuti) atau di kartu projek lain (tugas pindah projek). Berfungsi dengan mouse dan sentuhan. Dengan keyboard: fokuskan gagang lalu tekan panah atas atau bawah. Esc membatalkan seretan, dan semuanya bisa di-Urungkan.
 - **Catatan disematkan** tampil di kolom kiri (layar lebar) dan dibuka sebagai pop-up berukuran 85% layar, lengkap dengan pilihan projek dan toolbar daftar.
 - Di HP, **Perlu dilihat** dan **Tuang** berupa baris yang bisa dibuka-tutup.
+- **Nanti adalah layar memilah.** Daftar tugas Nanti dikelompokkan per projek, dengan **Belum ada projek** paling atas, dan di kanan ada panel **Taruh ke** (menempel saat digulir): **Hari ini**, enam hari ke depan, dan seluruh projek bertingkat dengan jumlahnya. Seret tugas ke salah satunya (menyalakan tujuan saat melintas), dan semuanya bisa di-Urungkan. **Pilih beberapa** memberi kotak pilih, **Pilih semua** di kepala grup, dan bar untuk memindahkan banyak tugas sekaligus (atau seret salah satunya, dan semua yang terpilih ikut). Di HP, panel kanan diganti **baki tujuan** yang muncul di dasar layar saat kamu mulai menyeret.
 
 
 ### 1. Tangkap dan pilah

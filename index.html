@@ -508,6 +508,27 @@ button.dchip{cursor:pointer}
 .dchip.ok{background:var(--tint);color:var(--accent-d)}
 .h-layerbar{max-width:1280px;margin:0 auto 12px}
 #sidestat:empty{display:none}
+.h-cols-l{grid-template-columns:minmax(0,1fr) 320px}
+.h-tgts{position:sticky;top:16px;padding:14px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 32px);overflow:auto}
+.h-tgt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+.h-tgt small{color:var(--muted)}
+.h-pj{border-color:transparent}
+.h-pj:hover,.h-day:hover,.h-tgt:hover{background:var(--tint)}
+.h-days{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.h-day{justify-content:center}
+.h-tgtroot{font-weight:700;font-size:14px;padding:10px 4px 2px}
+.h-drop-t{background:var(--tint)!important;border-color:var(--accent)!important}
+.h-sbox{flex:0 0 36px;width:36px;height:36px;border:0;background:transparent;position:relative;padding:0;display:flex;align-items:center;justify-content:center}
+.h-sbox::before{content:"";position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:6px;border:2px solid var(--ctl);background:var(--surface);box-sizing:border-box}
+.h-sbox.on::before{background:var(--accent);border-color:var(--accent)}
+.h-sbox svg{position:relative;display:none;width:11px;height:11px}.h-sbox.on svg{display:block}
+.h-task.picked{background:var(--tint);border-radius:10px}
+.h-bulk{position:sticky;top:8px;z-index:12;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px}
+.h-tray{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;overflow-x:auto;box-shadow:0 -6px 20px rgba(0,0,0,.15)}
+.h-tray .h-tgt{width:auto;flex:0 0 auto;white-space:nowrap}
+.h-gh .lnk{margin-left:auto;margin-right:12px}
+.toast{width:max-content;max-width:calc(100vw - 28px)}
+.h-bulk .btn-o{min-height:40px;padding:0 12px;font-size:14px}
 .h-grip{flex:0 0 22px;width:22px;height:32px;border:0;background:transparent;color:var(--ctl);opacity:.5;cursor:grab;touch-action:none;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px}
 .h-task:hover .h-grip,.h-grip:focus-visible{opacity:1}
 .h-grip:focus-visible{outline:2px solid var(--accent)}
@@ -562,6 +583,7 @@ button.dchip{cursor:pointer}
   .h-tuang .h-acc{font-weight:400;color:var(--muted);border:1.5px solid var(--ctl);border-radius:12px;padding:12px 14px;font-size:16px}
   .h-dock{flex-wrap:nowrap;overflow-x:auto;width:100%}
   .h-open{margin-left:8px}
+  .h-cols-l{display:flex;flex-direction:column}.h-tgts{display:none}
   .h-modal.big{width:100vw;height:100vh;border-radius:0}.h-back{padding:0}
 }
 @media (max-width:760px){.main{padding:20px 14px 40px}}
@@ -602,7 +624,7 @@ function savePref(){try{localStorage.setItem(PREFKEY,JSON.stringify(PREF));}catc
 function canWide(){return window.innerWidth>=1500;}
 function W(){return canWide()&&!PREF.calm;}
 function wrapOpen(){return '<div class="wrap'+(W()?' wide':'')+'">';}
-var ui={cap:{proj:'',sched:'',due:''},capPop:'',filter:'today',modal:null,decAll:false,stack:[],ord:{},capDraft:'',quickOpen:false,quickType:'task',quickText:'',weekOff:0,view:'today',cur:null,noteId:null,noteSort:'upd',lastView:'',trailId:null,timerPick:false,overShown:false,exp:{},edit:null,dashOpen:{},dashAll:false,dashF:'open',noteProj:'',todayFilter:'all',doneFilter:'all',laterFilter:'all',capType:'task',noteQ:'',noteDraft:'',noteDraftTitle:'',noteFilter:'all',gq:'',saveErr:false,undo:null,trashConfirm:false,ntask:null,selText:'',fromNote:'',scrollTo:'',convert:null,capProject:'',toast:'',refocus:null};
+var ui={sel:{},selMode:false,cap:{proj:'',sched:'',due:''},capPop:'',filter:'today',modal:null,decAll:false,stack:[],ord:{},capDraft:'',quickOpen:false,quickType:'task',quickText:'',weekOff:0,view:'today',cur:null,noteId:null,noteSort:'upd',lastView:'',trailId:null,timerPick:false,overShown:false,exp:{},edit:null,dashOpen:{},dashAll:false,dashF:'open',noteProj:'',todayFilter:'all',doneFilter:'all',laterFilter:'all',capType:'task',noteQ:'',noteDraft:'',noteDraftTitle:'',noteFilter:'all',gq:'',saveErr:false,undo:null,trashConfirm:false,ntask:null,selText:'',fromNote:'',scrollTo:'',convert:null,capProject:'',toast:'',refocus:null};
 
 function load(){
   var r=null; try{r=JSON.parse(localStorage.getItem(KEY));}catch(e){}
@@ -1750,16 +1772,89 @@ function viewTodayWide(){
     filterChips(f,'tfilter')+noteSel('today')+boardHTML(f)+'</section></div>';
 }
 
-function viewLater(){
-  var f=ui.laterFilter; if(f!=='all'&&f!=='none'&&!areaById(f)){ui.laterFilter=f='all';}
-  var l=laterList().filter(noteOK);
-  var h=wrapOpen()+'<header><h1>Nanti</h1><p class="sub">Tempat aman untuk semua yang belum perlu dipikirkan.</p></header>'+captureBox()+triageBox()+filterChips(f,'lfilter')+noteSel('later');
-  if(f!=='all')h+=groupedBlocks(f,function(t){return t.status==='later';},function(){return 'later';},byCreated,'Belum ada tugas di Nanti.');
-  else if(!l.length)h+='<div class="empty">'+(ui.fromNote?'Tidak ada tugas dari catatan ini di Nanti.':'Nanti masih kosong.')+'</div>';
-  else h+='<div class="'+(W()?'listgrid':'list')+'">'+l.map(function(t){return taskRow(t,'later');}).join('')+'</div>';
-  return h+'</div>';
+/* ---- Nanti: layar memilah. Daftar di kiri, tujuan (Hari ini, hari, projek) di kanan ---- */
+function laterGroups(){
+  var map={}, order=[], tree={};
+  projTreeList().forEach(function(p,i){tree[p.id]=i;});
+  S.tasks.forEach(function(t){
+    if(t.status!=='later')return;
+    var p=t.projectId?projById(t.projectId):null; if(p&&!projActive(p))p=null;
+    var k=p?p.id:'none'; if(!map[k]){map[k]={key:k,p:p,tasks:[]};order.push(k);} map[k].tasks.push(t);
+  });
+  var gs=order.map(function(k){var g=map[k]; g.tasks.sort(taskOrder); g.due=null; g.tasks.forEach(function(t){if(t.due&&(!g.due||t.due<g.due))g.due=t.due;}); return g;});
+  function rank(g){return g.key==='none'?0:(g.due?1:2);}
+  gs.sort(function(a,b){var ra=rank(a), rb=rank(b); if(ra!==rb)return ra-rb; if(ra===1)return a.due<b.due?-1:(a.due>b.due?1:0); if(ra===2)return (tree[a.key]||0)-(tree[b.key]||0); return 0;});
+  return gs;
 }
-
+function selIds(){return Object.keys(ui.sel).filter(function(id){var t=ui.sel[id]&&byId(id);return t&&t.status==='later';});}
+function snapTasks(ids){return ids.map(function(id){var t=byId(id);return {id:id,status:t.status,sched:t.sched,projectId:t.projectId||null,pri:t.pri,todayAt:t.todayAt};});}
+function restoreTasks(snap){
+  snap.forEach(function(r){var t=byId(r.id); if(!t)return; t.status=r.status; t.projectId=r.projectId; t.todayAt=r.todayAt;
+    if(r.sched)t.sched=r.sched; else delete t.sched; if(r.pri===undefined)delete t.pri; else t.pri=r.pri; touch(t);});
+}
+/* tujuan: 'today' | 'day:YYYY-MM-DD' | 'proj:ID' | 'none' */
+function applyDropMany(ids,drop){
+  ids=ids.filter(function(id){return !!byId(id);}); if(!ids.length)return;
+  var snap=snapTasks(ids), label='', td=ymd();
+  if(drop.indexOf('day:')===0&&drop.slice(4)<=td)drop='today';
+  if(drop==='today'){
+    ids.forEach(function(id){var t=byId(id); if(t.status!=='today')setStatus(t,'today'); delete t.sched; touch(t);}); label='Hari Ini';
+  }else if(drop.indexOf('day:')===0){
+    var d=drop.slice(4); ids.forEach(function(id){var t=byId(id); t.sched=d; if(t.status!=='later')setStatus(t,'later'); touch(t);}); label=fmtYmd(d,true);
+  }else{
+    var key=drop.indexOf('proj:')===0?drop.slice(5):'none';
+    ids.forEach(function(id){moveTask(id,key,null,true);}); var pj=key==='none'?null:projById(key); label=pj?projPathText(pj):'Belum ada projek';
+  }
+  save(); ui.sel={};
+  toast((ids.length>1?ids.length+' tugas':'Tugas')+' dipindah ke '+label+'.',function(){restoreTasks(snap);});
+}
+function tgtPanel(){
+  var cnt={}; S.tasks.forEach(function(t){if(t.status==='later'&&t.projectId)cnt[t.projectId]=(cnt[t.projectId]||0)+1;});
+  var h='<aside class="h-card h-tgts" aria-label="Taruh ke"><b class="h-h">Taruh ke</b><div class="small">Seret tugas ke sini, atau pilih tugas lalu ketuk tujuan.</div>'+
+    '<button type="button" class="h-tgt" data-drop="today" data-act="tgt" data-key="today"><span>Hari ini</span></button><div class="h-days">';
+  for(var i=1;i<=6;i++){var dd=addDays(ymd(),i); h+='<button type="button" class="h-tgt h-day" data-drop="day:'+dd+'" data-act="tgt" data-key="day:'+dd+'">'+esc(fmtYmd(dd).replace(',',''))+'</button>';}
+  h+='</div><div class="h-sect" style="padding-top:10px">Projek</div>';
+  var tree=projTreeList();
+  S.areas.filter(function(a){return !a.archived;}).forEach(function(a){
+    var kids=tree.filter(function(p){return p.areaId===a.id;}); if(!kids.length)return;
+    h+='<div class="h-tgtroot">'+esc(a.name)+'</div>';
+    kids.forEach(function(p){
+      var dp=projPath(p).length-2;
+      h+='<button type="button" class="h-tgt h-pj" style="padding-left:'+(10+dp*14)+'px" data-drop="proj:'+esc(p.id)+'" data-act="tgt" data-key="proj:'+esc(p.id)+'"><span>'+esc(p.name)+'</span>'+(cnt[p.id]?'<small>'+cnt[p.id]+'</small>':'')+'</button>';
+    });
+  });
+  h+='<button type="button" class="h-tgt h-pj" data-drop="none" data-act="tgt" data-key="none"><span>Belum ada projek</span></button>'+
+    '<button type="button" class="btn-o" style="width:100%;margin-top:8px" data-act="projnew">+ Projek baru</button></aside>';
+  return h;
+}
+function trayHTML(){
+  var cnt={}; S.tasks.forEach(function(t){if(t.status==='later'&&t.projectId)cnt[t.projectId]=(cnt[t.projectId]||0)+1;});
+  var pr=projTreeList().sort(function(a,b){return (cnt[b.id]||0)-(cnt[a.id]||0);}).slice(0,8);
+  function c(drop,l){return '<span class="h-tgt" data-drop="'+esc(drop)+'">'+l+'</span>';}
+  var h=c('today','Hari ini')+c('day:'+addDays(ymd(),1),'Besok');
+  pr.forEach(function(p){h+=c('proj:'+p.id,esc(p.name));});
+  return h+c('none','Belum ada projek');
+}
+function bulkBar(){
+  var n=selIds().length;
+  var h='<div class="h-card h-bulk" role="toolbar" aria-label="Aksi untuk tugas terpilih"><b>'+n+' dipilih</b>';
+  if(n){
+    h+='<div class="cb">'+comboTrig('bulk','btn-o cb-btn','<span>Pindahkan ke\u2026</span>'+ico('<path d="M6 9l6 6 6-6"/>',14))+comboPanel('bulk',assignItems(),'__',false)+'</div>'+
+      '<button type="button" class="btn-o" data-act="tgt" data-key="today">Hari ini</button>'+
+      '<span class="dwrap"><button type="button" class="btn-o" data-act="datepick">Jadwalkan</button><input type="date" class="dhid" tabindex="-1" aria-hidden="true" min="'+ymd()+'" data-change="bulkdate"></span>'+
+      '<button type="button" class="btn-o" data-act="bulkbuang">Buang</button>';
+  }else h+='<span class="small">Ketuk tugas untuk memilih, atau "Pilih semua" di kepala grup.</span>';
+  return h+'<button type="button" class="btn-o" data-act="selclr">Selesai memilih</button></div>';
+}
+function viewLater(){
+  var gs=laterGroups(), total=gs.reduce(function(a,g){return a+g.tasks.length;},0), none=gs.filter(function(g){return g.key==='none';})[0];
+  var h='<div class="h-page"><div class="h-top"><div><h1>Nanti</h1><div class="h-clock">Tempat aman untuk yang belum perlu dipikirkan. '+(none?'<b>'+none.tasks.length+' belum ada projek</b>. ':'')+'Seret ke projek atau ke hari.</div></div>'+
+    '<button type="button" class="btn-o'+(ui.selMode?' on':'')+'" data-act="selmode" aria-pressed="'+(!!ui.selMode)+'">Pilih beberapa</button></div>';
+  if(ui.selMode)h+=bulkBar();
+  h+='<div class="h-cols h-cols-l"><div class="h-list">';
+  h+=gs.length?gs.map(function(g){return groupCard(g);}).join(''):'<div class="empty">Nanti masih kosong.<br>Yang kamu tuang di Hari Ini dan belum dipilih akan menunggu di sini.</div>';
+  return h+'</div>'+tgtPanel()+'</div></div>';
+}
 function viewDone(){
   var f=ui.doneFilter; if(f!=='all'&&f!=='none'&&!areaById(f)){ui.doneFilter=f='all';}
   var l=doneList().filter(noteOK);
@@ -2284,6 +2379,12 @@ function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 function act(a,d){
   var t=d.id?byId(d.id):null;
   switch(a){
+    case 'selmode': ui.selMode=!ui.selMode; if(!ui.selMode)ui.sel={}; break;
+    case 'selt': ui.sel[d.id]=!ui.sel[d.id]; break;
+    case 'selgrp': var sg=laterGroups().filter(function(x){return x.key===d.key;})[0]; if(sg){var selAll=sg.tasks.every(function(t){return ui.sel[t.id];}); sg.tasks.forEach(function(t){ui.sel[t.id]=!selAll;});} break;
+    case 'selclr': ui.sel={}; ui.selMode=false; break;
+    case 'tgt': var ti=selIds(); if(!ti.length){toast('Pilih tugas dulu (tombol Pilih beberapa), atau seret tugas ke sini.');break;} applyDropMany(ti,d.key); break;
+    case 'bulkbuang': var bi=selIds(); if(bi.length){bi.forEach(function(id){setStatus(byId(id),'trash');}); save(); ui.sel={}; toast(bi.length+' tugas dibuang.',function(){bi.forEach(function(id){restoreTask(id);});});} break;
     case 'comboopen':
       if(ui.combo&&ui.combo.id===d.key)comboClose();
       else{var cm=/^m/.test(d.key); if(cm)modalKeep(); ui.combo={id:d.key,q:'',i:0,m:cm}; ui.refocus='combo-q'; if(cm&&ui.modal)ui.modal.nonce=Date.now();}
@@ -2308,7 +2409,7 @@ function act(a,d){
     case 'projarch': var pa=projById(d.id); if(pa){ui.filter='today';delProj(pa);} break;
     case 'nav':
       if(d.view!==ui.view){if(d.view==='today')ui.stack=[]; else ui.stack.push(ui.view); try{history.pushState({v:d.view},'');}catch(x){}}
-      ui.view=d.view; ui.edit=null; ui.ntask=null; ui.trashConfirm=false; if(d.view==='search')ui.refocus='gsearch'; break;
+      ui.view=d.view; ui.selMode=false; ui.sel={}; ui.edit=null; ui.ntask=null; ui.trashConfirm=false; if(d.view==='search')ui.refocus='gsearch'; break;
     case 'triage':
       if(!t)break;
       if(d.to==='today'){setStatus(t,'today');toast('Masuk Hari Ini.');}
@@ -2538,7 +2639,7 @@ function onEnter(kind,inp,d,forceNote){
   if(kind==='capture2'){tuangAdd(!!forceNote);return;}
   if(kind==='projcreate'){projCreate();return;}
   if(kind==='grpadd'){
-    if(!v)return; var gp=(d.id&&d.id!=='none')?d.id:null, gt=addTask(v,(ui.filter==='today'?'today':'later'),gp); save(); ui.refocus='ga-'+(gp||'none'); toast(ui.filter==='today'?'Masuk Hari Ini.':'Disimpan di Nanti.'); render(); return;
+    if(!v)return; var gp=(d.id&&d.id!=='none')?d.id:null, gt=addTask(v,((ui.view==='today'&&ui.filter==='today')?'today':'later'),gp); save(); ui.refocus='ga-'+(gp||'none'); toast((ui.view==='today'&&ui.filter==='today')?'Masuk Hari Ini.':'Disimpan di Nanti.'); render(); return;
   }
   if(kind==='capture'){
     if(!v)return;
@@ -3064,6 +3165,7 @@ function comboPick(v){
   if(id==='filter')ui.filter=v;
   else if(id==='cap')ui.cap.proj=v;
   else if(id.indexOf('tk:')===0){var t=byId(id.slice(3)); if(t){t.projectId=v||null;touch(t);save();}}
+  else if(id==='bulk'){applyDropMany(selIds(),v?'proj:'+v:'none');}
   else if(id==='mnproj'){modalKeep(); if(ui.modal){ui.modal.draft=ui.modal.draft||{};ui.modal.draft.proj=v;ui.modal.nonce=Date.now();}}
   else if(id==='mpin'){modalKeep(); if(ui.modal){ui.modal.sel=v;ui.modal.nonce=Date.now();}}
 }
@@ -3166,10 +3268,10 @@ function tkRow(t,n){
   var done=t.status==='done', id=esc(t.id), open=isOpen(t.id,0), editing=ui.edit&&ui.edit.type==='task'&&ui.edit.id===t.id;
   var dn=t.steps.length-pendingSteps(t);
   var chips=dueChip(t)+schedChip(t)+(t.steps.length?'<button type="button" class="dchip ok" data-act="togglesteps" data-key="'+id+'" data-def="0">'+dn+' dari '+t.steps.length+' langkah</button>':'')+(isLive(t.id)?'<span class="dchip ok">Sedang dikerjakan</span>':'');
-  var h='<div class="h-task'+(done?' done':'')+'" id="task-'+id+'" data-tid="'+id+'"><div class="h-trow">'+
+  var h='<div class="h-task'+(done?' done':'')+(ui.view==='later'&&ui.selMode&&ui.sel[t.id]?' picked':'')+'" id="task-'+id+'" data-tid="'+id+'"><div class="h-trow">'+
     (done?'<span class="h-gripsp"></span>':'<button type="button" class="h-grip" id="gr-'+id+'" data-gid="'+id+'" aria-label="Pindahkan: '+esc(t.title)+' (seret, atau tombol panah atas dan bawah)"><svg width="14" height="22" viewBox="0 0 14 24" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="6" r="1.6"/><circle cx="10" cy="6" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="10" cy="18" r="1.6"/></g></svg></button>')+
     '<span class="h-num">'+(done?'':n)+'</span>'+
-    '<button type="button" class="h-bul'+(done?' on':'')+'" data-act="toggle" data-id="'+id+'" aria-label="'+(done?'Batalkan selesai: ':'Tandai selesai: ')+esc(t.title)+'">'+CHECK_S+'</button>';
+    (ui.view==='later'&&ui.selMode?'<button type="button" class="h-sbox'+(ui.sel[t.id]?' on':'')+'" data-act="selt" data-id="'+id+'" aria-pressed="'+(!!ui.sel[t.id])+'" aria-label="Pilih: '+esc(t.title)+'">'+CHECK_S+'</button>':'<button type="button" class="h-bul'+(done?' on':'')+'" data-act="toggle" data-id="'+id+'" aria-label="'+(done?'Batalkan selesai: ':'Tandai selesai: ')+esc(t.title)+'">'+CHECK_S+'</button>');
   if(editing)h+='<div class="sin h-edit"><label class="sr" for="editt">Nama tugas</label><textarea id="editt" rows="1" data-grow data-enter="savetask" data-id="'+id+'">'+esc(t.title)+'</textarea></div>';
   else h+='<button type="button" class="h-tt" data-act="edittask" data-id="'+id+'" title="Klik untuk mengubah nama">'+esc(t.title)+'</button>';
   h+=(editing?'':chips)+'<button type="button" class="h-exp" data-act="togglesteps" data-key="'+id+'" data-def="0" aria-expanded="'+(open?'true':'false')+'" aria-label="Buka detail: '+esc(t.title)+'">'+(open?DOWN:CHEV)+'</button></div>';
@@ -3193,7 +3295,7 @@ function groupCard(g,notes){
     '<button type="button" class="btn h-btnfull h-addbtn" data-act="grpaddbtn" data-key="'+k+'">+ '+(empty?'Tambahkan tugas di projek ini':'Tambah tugas')+'</button></div>';
   var nh='';
   if(notes)nh='<div class="h-sect">Catatan \u00b7 '+notes.length+'</div>'+notes.map(noteRowHTML).join('')+'<button type="button" class="btn-o h-btnfull" style="margin-top:8px" data-act="notenew" data-key="'+k+'">+ Tambah catatan di projek ini</button>';
-  return '<section class="h-grp" data-gkey="'+k+'"><div class="h-gh"><div class="h-crumb">'+crumbHTML(g.p)+'</div><span class="h-cnt">'+g.tasks.length+' tugas</span></div>'+rows+add+nh+'</section>';
+  return '<section class="h-grp" data-gkey="'+k+'"><div class="h-gh"><div class="h-crumb">'+crumbHTML(g.p)+'</div>'+(ui.view==='later'&&ui.selMode?'<button type="button" class="lnk" data-act="selgrp" data-key="'+k+'">Pilih semua</button>':'')+'<span class="h-cnt">'+g.tasks.length+' tugas</span></div>'+rows+add+nh+'</section>';
 }
 function projNode(q){
   var td=new Date().toDateString();
@@ -3323,6 +3425,7 @@ setInterval(function(){var e=document.getElementById('hclock'); if(e)e.innerHTML
 
 /* ---- seret untuk mengubah prioritas dan memindah projek (mouse dan sentuhan) ---- */
 function groupTasksNow(key){
+  if(ui.view==='later'){var lg=laterGroups().filter(function(x){return x.key===key;})[0]; return lg?lg.tasks:[];}
   var f=ui.filter||'today';
   if(f==='today'||f==='all'||f==='none'){var g=hubGroups(f).filter(function(x){return x.key===key;})[0]; return g?g.tasks:[];}
   if(key==='none')return [];
@@ -3350,9 +3453,10 @@ function nudgeTask(id,dir){
   moveTask(id,key,dir<0?ids[j]:(ids[j+1]||null),true); ui.refocus='gr-'+id; render();
 }
 var DRAG=null;
-function dragClear(){Array.prototype.forEach.call(document.querySelectorAll('.h-drop-b,.h-drop-a,.h-drop-g'),function(n){n.classList.remove('h-drop-b','h-drop-a','h-drop-g');});}
+function dragClear(){Array.prototype.forEach.call(document.querySelectorAll('.h-drop-b,.h-drop-a,.h-drop-g,.h-drop-t'),function(n){n.classList.remove('h-drop-b','h-drop-a','h-drop-g','h-drop-t');});}
 function dragTarget(x,y,d){
   var el=document.elementFromPoint(x,y); if(!el||!el.closest)return null;
+  var tg=el.closest('[data-drop]'); if(tg)return {drop:tg.getAttribute('data-drop'),el:tg,cls:'h-drop-t'};
   var grp=el.closest('.h-grp'); if(!grp)return null;
   var key=grp.getAttribute('data-gkey'), row=el.closest('.h-task');
   if(row&&row.getAttribute('data-tid')!==d.id&&row.closest('.h-grp')===grp){
@@ -3370,8 +3474,14 @@ function dragEnd(apply){
   var d=DRAG; DRAG=null; if(!d)return;
   document.removeEventListener('pointermove',dragMove); document.removeEventListener('pointerup',dragUp); document.removeEventListener('pointercancel',dragCancel);
   if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
+  if(d.tray&&d.tray.parentNode)d.tray.parentNode.removeChild(d.tray);
   dragClear(); var r=document.getElementById('task-'+d.id); if(r)r.classList.remove('h-dragging');
-  if(apply&&d.on&&d.tgt){moveTask(d.id,d.tgt.key,d.tgt.before);render();}
+  if(apply&&d.on&&d.tgt){
+    if(d.tgt.drop)applyDropMany(d.ids,d.tgt.drop);
+    else if(d.ids.length>1)applyDropMany(d.ids,d.tgt.key==='none'?'none':'proj:'+d.tgt.key);
+    else moveTask(d.id,d.tgt.key,d.tgt.before);
+    render();
+  }
 }
 function dragMove(e){
   var d=DRAG; if(!d)return;
@@ -3379,12 +3489,14 @@ function dragMove(e){
     if(Math.abs(e.clientX-d.sx)+Math.abs(e.clientY-d.sy)<6)return;
     d.on=true; var rr=d.row.getBoundingClientRect(); d.h=rr.height;
     var g=d.row.cloneNode(true); g.removeAttribute('id'); g.className='h-ghost'; g.style.width=rr.width+'px'; g.style.left=rr.left+'px';
+    if(d.ids.length>1)g.innerHTML='<div class="h-trow"><b>'+d.ids.length+' tugas</b></div>';
     document.body.appendChild(g); d.ghost=g; d.row.classList.add('h-dragging');
+    if(ui.view==='later'&&isNarrow()){var tr=document.createElement('div'); tr.className='h-tray'; tr.innerHTML=trayHTML(); document.body.appendChild(tr); d.tray=tr;}
   }
   d.ghost.style.top=(e.clientY-d.h/2)+'px';
-  if(e.clientY<70)window.scrollBy(0,-14); else if(e.clientY>window.innerHeight-70)window.scrollBy(0,14);
   dragClear(); d.tgt=dragTarget(e.clientX,e.clientY,d);
   if(d.tgt)d.tgt.el.classList.add(d.tgt.cls);
+  if(!(d.tgt&&d.tgt.drop)){if(e.clientY<70)window.scrollBy(0,-14); else if(e.clientY>window.innerHeight-(d.tray?110:70))window.scrollBy(0,14);}
 }
 function dragUp(){dragEnd(true);}
 function dragCancel(){dragEnd(false);}
@@ -3392,7 +3504,8 @@ document.addEventListener('pointerdown',function(e){
   var g=e.target.closest&&e.target.closest('.h-grip'); if(!g||(e.button>0&&e.pointerType==='mouse'))return;
   var row=g.closest('.h-task'); if(!row)return;
   e.preventDefault();
-  DRAG={id:g.getAttribute('data-gid'),row:row,sx:e.clientX,sy:e.clientY,on:false,ghost:null,tgt:null};
+  var gid=g.getAttribute('data-gid'), ids=(ui.view==='later'&&ui.selMode&&ui.sel[gid])?selIds():[gid];
+  DRAG={id:gid,ids:ids,row:row,sx:e.clientX,sy:e.clientY,on:false,ghost:null,tgt:null};
   document.addEventListener('pointermove',dragMove); document.addEventListener('pointerup',dragUp); document.addEventListener('pointercancel',dragCancel);
 });
 
@@ -3425,6 +3538,7 @@ document.addEventListener('change',function(e){
   else if(el&&el.getAttribute&&el.getAttribute('data-change')==='tdate'){applyDate(el.getAttribute('data-id'),el.getAttribute('data-key'),el.value);render();}
   else if(el&&el.getAttribute&&el.getAttribute('data-change')==='hfilter'){ui.filter=el.value;render();}
   else if(el&&el.getAttribute&&el.getAttribute('data-change')==='capproj2'){ui.cap.proj=el.value;render();}
+  else if(el&&el.getAttribute&&el.getAttribute('data-change')==='bulkdate'){if(validYmd(el.value))applyDropMany(selIds(),'day:'+el.value);render();}
   else if(el&&el.getAttribute&&el.getAttribute('data-change')==='capdate'){var ck=el.getAttribute('data-key');if(validYmd(el.value)){ui.cap[ck]=el.value;if(ck==='sched')ui.capPop='';}render();}
   else if(el&&el.getAttribute&&el.getAttribute('data-change')==='fromnote'){ui.fromNote=el.value;render();}
   else if(el&&el.getAttribute&&el.getAttribute('data-change')==='taskproj'){var tt=byId(el.getAttribute('data-id'));if(tt){tt.projectId=el.value||null;touch(tt);save();render();}}
