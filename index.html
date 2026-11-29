@@ -633,6 +633,9 @@ button.dchip{cursor:pointer}
 .h-task:hover .h-grip,.h-grip:focus-visible{opacity:1}
 .h-grip:focus-visible{outline:2px solid var(--accent)}
 .h-gripsp{flex:0 0 22px}
+.pj-it:hover .h-grip,.h-grip:focus-visible{opacity:1}
+.pj-it.h-dragging{opacity:.4}
+.pj-row.h-drop-t{border-radius:10px}
 .h-task.h-dragging{opacity:.35}
 .h-ghost{position:fixed;z-index:60;pointer-events:none;background:var(--surface);border:1.5px solid var(--accent);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px 8px;opacity:.96}
 .h-drop-b{box-shadow:inset 0 3px 0 var(--accent)}
@@ -2415,13 +2418,13 @@ function pjItems(p){
 }
 function pjTaskRow(t){
   var done=t.status==='done', di=(!done)?dueInfo(t):null, id=esc(t.id);
-  return '<div class="pj-it'+(done?' done':'')+'"><button type="button" class="h-bul'+(done?' on':'')+'" data-act="toggle" data-id="'+id+'" aria-label="'+(done?'Batalkan selesai: ':'Tandai selesai: ')+esc(t.title)+'">'+CHECK_S+'</button>'+
+  return '<div class="pj-it'+(done?' done':'')+'" id="task-'+id+'" data-kind="task">'+(done?'<span class="h-gripsp"></span>':'<button type="button" class="h-grip" id="gr-'+id+'" data-gid="'+id+'" aria-label="Pindahkan ke projek lain: '+esc(t.title)+' (seret)"><svg width="14" height="22" viewBox="0 0 14 24" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="6" r="1.6"/><circle cx="10" cy="6" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="10" cy="18" r="1.6"/></g></svg></button>')+'<button type="button" class="h-bul'+(done?' on':'')+'" data-act="toggle" data-id="'+id+'" aria-label="'+(done?'Batalkan selesai: ':'Tandai selesai: ')+esc(t.title)+'">'+CHECK_S+'</button>'+
     '<button type="button" class="pj-it-t" data-act="trail" data-id="'+id+'" title="Buka detail">'+esc(t.title)+'</button>'+
     (t.status==='today'?'<span class="dchip ok">Hari Ini</span>':'')+(di?'<span class="dchip'+di.cls+'">'+esc(di.tx)+'</span>':'')+'</div>';
 }
 function pjNoteRow(n){
   var pv=noteBody(n).replace(/\s+/g,' ').slice(0,90), id=esc(n.id);
-  return '<div class="pj-it pj-nt"><span class="pj-ico" aria-hidden="true">'+ico('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',16)+'</span>'+
+  return '<div class="pj-it pj-nt" id="task-'+id+'" data-kind="note">'+'<button type="button" class="h-grip" id="gr-'+id+'" data-gid="'+id+'" aria-label="Pindahkan ke projek lain: '+esc(noteTitle(n))+' (seret)"><svg width="14" height="22" viewBox="0 0 14 24" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="6" r="1.6"/><circle cx="10" cy="6" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="10" cy="18" r="1.6"/></g></svg></button>'+'<span class="pj-ico" aria-hidden="true">'+ico('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',16)+'</span>'+
     '<button type="button" class="pj-it-t" data-act="opennote" data-id="'+id+'" title="Buka catatan"><b>'+esc(noteTitle(n))+'</b>'+(pv?'<span class="pj-prev">'+esc(pv)+'</span>':'')+'</button></div>';
 }
 function pjBody(p,isArea){
@@ -2441,7 +2444,7 @@ function pjNode(p,isArea,flat){
   var open=pjOpen(p.id,isArea), act=ui.pAct===(isArea?'a:'+p.id:p.id), due=r.due?dueInfo({due:r.due,status:'later'}):null;
   var pct=(r.open+r.done)?Math.round(r.done/(r.open+r.done)*100):0;
   var label=flat?pathLabel({path:projPath(p)}):esc(p.name);
-  var h='<div class="pj-node"><div class="pj-row">'+
+  var h='<div class="pj-node"><div class="pj-row" data-drop="proj:'+esc(p.id)+'">'+
     '<button type="button" class="pj-chv" data-act="pjtoggle" data-key="'+esc(p.id)+'" data-def="'+(isArea?'1':'0')+'" aria-expanded="'+(open?'true':'false')+'" aria-label="Buka atau tutup isi '+esc(p.name)+'"><span class="h-chv'+(open?' open':'')+'">'+CHEV+'</span></button>'+
     '<button type="button" class="pj-name'+(isArea?' pj-aname':'')+'" data-act="pjtoggle" data-key="'+esc(p.id)+'" data-def="'+(isArea?'1':'0')+'" title="Buka atau tutup isinya">'+label+'</button>'+
     '<span class="pj-meta">'+esc(pjMeta(r))+'</span>'+(due?'<span class="dchip'+due.cls+'">'+esc(due.tx)+'</span>':'')+'<span class="pj-grow"></span>'+(pjF()==='open'?pjIcon('pjadd',null,esc(p.id),PJI.task,'Tambah tugas ke '+esc(p.name))+pjIcon('notenew',null,esc(p.id),PJI.note,'Tambah catatan ke '+esc(p.name))+pjIcon('pickopen',null,esc(p.id),PJI.pull,'Ambil tugas atau catatan yang belum punya projek'):'')+
@@ -4015,7 +4018,10 @@ function dragEnd(apply){
   if(d.tray&&d.tray.parentNode)d.tray.parentNode.removeChild(d.tray);
   clearTimeout(d.ht);
   dragClear(); var r=document.getElementById('task-'+d.id); if(r)r.classList.remove('h-dragging');
-  if(apply&&d.on&&d.tgt&&ui.view==='notes'){
+  if(apply&&d.on&&d.tgt&&d.tgt.drop&&ui.view==='dash'){
+    if(d.row&&d.row.getAttribute('data-kind')==='note')applyNoteDrop(d.ids,d.tgt.drop); else applyDropMany(d.ids,d.tgt.drop);
+    render();
+  }else if(apply&&d.on&&d.tgt&&ui.view==='notes'){
     applyNoteDrop(d.ids,d.tgt.drop?d.tgt.drop:(d.tgt.key==='none'?'none':'proj:'+d.tgt.key)); render();
   }else if(apply&&d.on&&d.tgt){
     if(d.tgt.drop)applyDropMany(d.ids,d.tgt.drop);
@@ -4048,9 +4054,9 @@ function dragUp(){dragEnd(true);}
 function dragCancel(){dragEnd(false);}
 document.addEventListener('pointerdown',function(e){
   var g=e.target.closest&&e.target.closest('.h-grip'); if(!g||(e.button>0&&e.pointerType==='mouse'))return;
-  var row=g.closest('.h-task'); if(!row)return;
+  var row=g.closest('.h-task,.pj-it'); if(!row)return;
   e.preventDefault();
-  var gid=g.getAttribute('data-gid'), ids=(ui.selMode&&ui.sel[gid])?(ui.view==='notes'?selNoteIds():(ui.view==='later'?selIds():[gid])):[gid];
+  var gid=g.getAttribute('data-gid'), ids=(ui.selMode&&ui.sel[gid]&&ui.view!=='dash')?(ui.view==='notes'?selNoteIds():(ui.view==='later'?selIds():[gid])):[gid];
   if(!ids.length)ids=[gid];
   DRAG={id:gid,ids:ids,row:row,sx:e.clientX,sy:e.clientY,on:false,ghost:null,tgt:null};
   document.addEventListener('pointermove',dragMove); document.addEventListener('pointerup',dragUp); document.addEventListener('pointercancel',dragCancel);
@@ -4159,7 +4165,7 @@ document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.
 document.addEventListener('keydown',function(e){
   LASTSHIFT=!!e.shiftKey;
   if(e.key==='Escape'&&DRAG){dragEnd(false);return;}
-  if((e.key==='ArrowUp'||e.key==='ArrowDown')&&e.target&&e.target.classList&&e.target.classList.contains('h-grip')){e.preventDefault();nudgeTask(e.target.getAttribute('data-gid'),e.key==='ArrowUp'?-1:1);return;}
+  if((e.key==='ArrowUp'||e.key==='ArrowDown')&&e.target&&e.target.classList&&e.target.classList.contains('h-grip')&&ui.view!=='dash'){e.preventDefault();nudgeTask(e.target.getAttribute('data-gid'),e.key==='ArrowUp'?-1:1);return;}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.target&&e.target.tagName==='TEXTAREA'&&e.target.hasAttribute('data-list')){
     var fk=({b:'bold',i:'ital',u:'und'})[(e.key||'').toLowerCase()]; if(fk){e.preventDefault();wrapSel(e.target,fk);return;}
   }
