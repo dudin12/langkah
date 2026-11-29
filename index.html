@@ -2346,7 +2346,7 @@ function viewFocus(){
 /* ---------- Render ---------- */
 var VKEY='langkah.view';
 function saveView(){
-  try{sessionStorage.setItem(VKEY,JSON.stringify({view:ui.view,trailId:ui.trailId,todayFilter:ui.todayFilter,doneFilter:ui.doneFilter,laterFilter:ui.laterFilter,dashF:ui.dashF,noteFilter:ui.noteFilter,noteProj:ui.noteProj,gq:ui.gq,capType:ui.capType,filter:ui.filter,cur:ui.cur,noteId:ui.noteId}));}catch(e){}
+  try{sessionStorage.setItem(VKEY,JSON.stringify({view:ui.view,trailId:ui.trailId,todayFilter:ui.todayFilter,doneFilter:ui.doneFilter,laterFilter:ui.laterFilter,dashF:ui.dashF,noteFilter:ui.noteFilter,noteProj:ui.noteProj,gq:ui.gq,capType:ui.capType,filter:ui.filter,cur:ui.cur,noteId:ui.noteId,stack:ui.stack}));}catch(e){}
 }
 function restoreView(){
   var v=null; try{v=JSON.parse(sessionStorage.getItem(VKEY));}catch(e){}
@@ -2357,6 +2357,9 @@ function restoreView(){
   else if(v.view==='focus'&&v.cur&&isLive(v.cur)&&byId(v.cur)){ui.cur=v.cur;ui.view='focus';}
   else if(v.view==='trail'&&v.trailId&&byId(v.trailId)){ui.view='trail';ui.trailId=v.trailId;}
   else if(v.view==='note'&&v.noteId&&noteById(v.noteId)&&!noteById(v.noteId).deleted){ui.view='note';ui.noteId=v.noteId;}
+  /* riwayat halaman ikut dipulihkan setelah dimuat ulang, selama cocok dengan riwayat browser */
+  var hd=history.state&&typeof history.state.d==='number'?history.state.d:0;
+  if(ui.view!=='today'&&Array.isArray(v.stack)&&v.stack.length===hd&&v.stack.every(function(x){return typeof x==='string';}))ui.stack=v.stack.slice();
 }
 function render(){
   sessCleanup();
@@ -3652,7 +3655,9 @@ function goView(v){
 }
 window.addEventListener('popstate',function(e){
   var k=(e.state&&typeof e.state.d==='number')?e.state.d:0, trail=ui.stack.concat([ui.view]);
-  if(k<trail.length){ui.view=trail[k];ui.stack=trail.slice(0,k);}else{ui.view='today';ui.stack=[];}
+  if(k<trail.length){ui.view=trail[k];ui.stack=trail.slice(0,k);}
+  else if(ui.stack.length){ui.view=ui.stack[ui.stack.length-1];ui.stack=ui.stack.slice(0,-1);}
+  else{ui.view=(ui.view==='note')?'notes':'today';ui.stack=[];}
   ui.edit=null;ui.ntask=null;ui.modal=null;ui.combo=null;render();
 });
 setInterval(function(){var e=document.getElementById('hclock'); if(e)e.innerHTML=clockHTML();},15000);
