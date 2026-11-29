@@ -449,6 +449,10 @@ button.dchip{cursor:pointer}
 .wdopen:hover{color:var(--accent-d);text-decoration:underline}
 .wdaybig{min-height:200px}
 .wdlab{font-size:18px}
+.mwrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.mside{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px;padding:14px;border:1.5px dashed #B9B2A3;border-radius:18px;max-height:calc(100vh - 24px);overflow:auto}
+.mside.over,.mcell.over{outline:2px dashed var(--accent);background:var(--tint)}
+@media (max-width:1000px){.mwrap{grid-template-columns:1fr}.mside{position:static;max-height:none}}
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .mhead{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0}
 .mcell{min-height:92px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
@@ -2769,6 +2773,7 @@ function act(a,d){
     case 'projnew': var pf=ui.filter||''; ui.modal={type:'proj',nonce:Date.now(),sel:d.key?d.key:(pf.indexOf('a:')===0&&areaById(pf.slice(2)))?pf:((pf&&pf!=='today'&&pf!=='all'&&pf!=='none'&&projById(pf))?'p:'+pf:'')}; if(ui.view==='dash'&&!d.key)ui.modal.sel=''; break;
     case 'modalclose': modalClose(); break;
     case 'pjadd': ui.pAdd=d.key; ui.refocus='pt-'+d.key; break;
+    case 'timeopen': ui.modal={type:'time',id:d.id,nonce:Date.now()}; break;
     case 'pickopen': ui.modal={type:'pick',id:d.key,nonce:Date.now()}; break;
     case 'pickok': var pkm=ui.modal, pks=Array.prototype.slice.call(document.querySelectorAll('.pk-i:checked')).map(function(e){return {k:e.getAttribute('data-kind'),id:e.getAttribute('data-id')};}); ui.modal=null; PM=''; if(pkm&&pkm.type==='pick')pickApply(pkm.id,pks); break;
     case 'confirmok': var cm=ui.modal; ui.modal=null; PM=''; if(cm&&cm.type==='confirm')confirmDo(cm); break;
@@ -2823,7 +2828,7 @@ function act(a,d){
       break;
     case 'postpone': if(t){setStatus(t,'later');save();toast('Dipindah ke Tugas.');} break;
     case 'totoday': if(t){setStatus(t,'today');save();toast('Masuk Hari Ini.');} break;
-    case 'trail': if(t){goView('trail'); ui.trailId=t.id; ui.edit=null; ui.selMode=false; ui.sel={};} break;
+    case 'trail': if(t){if(ui.modal)modalClose(); goView('trail'); ui.trailId=t.id; ui.edit=null; ui.selMode=false; ui.sel={};} break;
     case 'leave': ui.timerPick=false; leaveDetail('today'); break;
     case 'resume': var rs=d.id?S.sess[d.id]:F(); if(rs&&!rs.end&&byId(rs.id)){ui.cur=rs.id;goView('focus');ui.timerPick=false;ringStop(rs.id);} break;
     case 'endsession': endFocus(d.id||ui.cur); toast('Sesi diakhiri.'); break;
@@ -3176,8 +3181,17 @@ function morningBox(){
 /* ---------- Tampilan Jadwal (tujuh hari) ---------- */
 function wkCard(t){
   var sub=projLabel(t), id=esc(t.id);
-  return '<span class="dwrap wblock"><button type="button" class="wcard" draggable="true" data-wtask="'+id+'" data-act="datepick">'+esc(t.title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'+
-    '<input type="date" class="dhid" tabindex="-1" aria-hidden="true" min="'+ymd()+'" value="'+esc(t.sched||'')+'" data-change="tdate" data-key="sched" data-id="'+id+'"></span>';
+  return '<span class="dwrap wblock"><button type="button" class="wcard" draggable="true" data-wtask="'+id+'" data-act="timeopen" data-id="'+id+'">'+esc(t.title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</button></span>';
+}
+function timeModalHTML(m){
+  var t=byId(m.id); if(!t)return '';
+  var tr=timeRow(t), id=esc(t.id), pl=projLabel(t);
+  return '<div class="h-back" data-act="modalclose"><div class="h-modal small" role="dialog" aria-modal="true" aria-label="Atur jadwal dan tenggat" data-act="noop">'+
+    '<div class="h-mh"><b style="font-size:18px;overflow-wrap:anywhere">'+esc(t.title)+'</b><button type="button" class="ibtn" data-act="modalclose" aria-label="Tutup">'+XI+'</button></div>'+
+    (pl?'<div class="small">'+esc(pl)+'</div>':'')+
+    '<div class="small" style="line-height:1.5"><b>Jadwal</b>: kapan tugas muncul di Hari Ini. <b>Tenggat</b>: batas akhirnya. Keduanya boleh dikosongkan.</div>'+
+    (tr||'<div class="small">Tugas ini sudah selesai.</div>')+
+    '<div class="btns"><button type="button" class="btn" data-act="modalclose">Selesai</button><button type="button" class="btn-o" data-act="trail" data-id="'+id+'">Buka detail</button></div></div></div>';
 }
 function viewWeek(){
   var off=ui.weekOff||0, t0=ymd(), start=addDays(t0,off*7), cols='';
@@ -3207,14 +3221,18 @@ function viewWeek(){
       var mts=past?[]:S.tasks.filter(function(t){return isTd?t.status==='today':(t.status==='later'&&t.sched===dk);});
       var mdu=S.tasks.filter(function(t){return t.due===dk&&t.status!=='done'&&t.status!=='trash';}).length;
       cells+=(past?'<div class="mcell past"><span class="mnum">'+di+'</span></div>':
-        '<button type="button" class="mcell'+(isTd?' today':'')+'" data-act="wkopen" data-key="'+dk+'" aria-label="'+esc(fmtYmd(dk,true))+': '+mts.length+' tugas'+(mdu?', '+mdu+' tenggat':'')+'"><span class="mnum">'+di+'</span>'+
+        '<button type="button" class="mcell'+(isTd?' today':'')+'" data-date="'+dk+'" data-act="wkopen" data-key="'+dk+'" aria-label=""'+esc(fmtYmd(dk,true))+': '+mts.length+' tugas'+(mdu?', '+mdu+' tenggat':'')+'"><span class="mnum">'+di+'</span>'+
         (mts.length?'<span class="mcnt">'+mts.length+' tugas</span>':'')+(mdu?'<span class="mdue">\u2691 '+mdu+' tenggat</span>':'')+
         mts.slice(0,2).map(function(t){return '<span class="mttl">'+esc(t.title)+'</span>';}).join('')+'</button>');
     }
+    var mpool=S.tasks.filter(function(t){return isOpenT(t)&&t.status!=='today'&&!t.sched&&!t.due;}).sort(byCreated);
+    var mside='<aside class="mside" data-pool="1" aria-label="Tugas tanpa jadwal dan tenggat"><div class="ghead"><b>Belum ada jadwal dan tenggat</b><span class="small">'+mpool.length+' tugas</span></div>'+
+      '<div class="small">Seret ke sebuah hari, atau ketuk tugas untuk mengatur jadwal dan tenggat.</div>'+
+      (mpool.length?mpool.slice(0,60).map(wkCard).join('')+(mpool.length>60?'<div class="small">dan '+(mpool.length-60)+' lainnya</div>':''):'<div class="small">Semua tugas sudah punya jadwal atau tenggat.</div>')+'</aside>';
     return '<div class="wrap wk"><header><h1>Jadwal</h1><p class="sub">Lihat satu bulan sekaligus. Ketuk sebuah hari untuk mengatur tugas di hari itu.</p></header>'+toggle+
       '<div class="btns" style="align-items:center"><button class="btn-o" type="button" data-act="mongo" data-key="-1"'+(mo<=0?' disabled':'')+'>\u2190 Sebelumnya</button><b class="wdlab">'+esc(mlab)+'</b>'+
       '<button class="btn-o" type="button" data-act="mongo" data-key="1"'+(mo>=12?' disabled':'')+'>Berikutnya \u2192</button>'+(mo>0?'<button class="btn-o" type="button" data-act="mongo" data-key="0">Bulan ini</button>':'')+'</div>'+
-      '<div class="mgrid">'+cells+'</div></div>';
+      '<div class="mwrap"><div class="mgrid">'+cells+'</div>'+mside+'</div></div>';
   }
   if(mode==='day'){
     var doff=Math.max(0,Math.min(90,ui.dayOff||0)), dd=addDays(t0,doff), isT2=(doff===0);
@@ -3248,7 +3266,7 @@ function viewWeek(){
 }
 var dragWid=null;
 function dropZone(e){return e.target&&e.target.closest?e.target.closest('[data-date],[data-pool]'):null;}
-function clearOver(){Array.prototype.forEach.call(document.querySelectorAll('.wday.over,.wpool.over'),function(n){n.classList.remove('over');});}
+function clearOver(){Array.prototype.forEach.call(document.querySelectorAll('.wday.over,.wpool.over,.mcell.over,.mside.over'),function(n){n.classList.remove('over');});}
 document.addEventListener('dragstart',function(e){
   var c=e.target.closest&&e.target.closest('[data-wtask]'); if(!c)return;
   dragWid=c.getAttribute('data-wtask');
@@ -3866,11 +3884,11 @@ function pickApply(pid,list){
 }
 function paintModal(){
   var s=document.getElementById('modal-slot'); if(!s)return;
-  var m=ui.modal, key=m?(m.type+':'+(m.id||'')+':'+(m.nonce||'')):'';
+  var m=ui.modal, key=m?(m.type+':'+(m.id||'')+':'+(m.type==='time'?Date.now():(m.nonce||''))):'';
   if(key===PM&&(m||!s.innerHTML))return;
   PM=key;
   if(!m){s.innerHTML='';return;}
-  s.innerHTML=m.type==='note'?noteModalHTML(m):(m.type==='confirm'?confirmModalHTML(m):(m.type==='pick'?pickModalHTML(m):projModalHTML(m)));
+  s.innerHTML=m.type==='note'?noteModalHTML(m):(m.type==='confirm'?confirmModalHTML(m):(m.type==='pick'?pickModalHTML(m):(m.type==='time'?timeModalHTML(m):projModalHTML(m))));
   var cq=document.getElementById('combo-q'); if(cq&&ui.combo&&ui.combo.m){cq.focus();var L=cq.value.length;try{cq.setSelectionRange(L,L);}catch(x){}return;}
   var f=document.getElementById(m.type==='confirm'?'cf-ok':(m.type==='note'?(m.id?'mn-text':'mn-title'):'mp-name')); if(f)f.focus();
 }
