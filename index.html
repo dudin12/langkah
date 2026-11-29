@@ -401,6 +401,7 @@ kbd{font-family:inherit;font-size:13px;border:1px solid var(--line);border-botto
 .nl.ck.on .ckb{background:var(--accent);border-color:var(--accent)}.nl.ck.on .ckb::after{opacity:1}
 .nl.ck.on span{color:var(--muted);text-decoration:line-through}
 .ltool{display:flex;gap:6px;flex-wrap:wrap}
+.ltool button b,.ltool button i,.ltool button u{font-size:16px}
 .ltool button{min-width:42px;min-height:38px;padding:0 10px;border:1.5px solid #B9B2A3;border-radius:10px;background:#fff;font-size:16px;color:#3A362F}
 .cvbox textarea.ntt{flex:1 1 220px;min-height:40px;border:1.5px solid var(--ctl);border-radius:10px;padding:9px 12px;font:inherit;font-size:15px;line-height:1.4;resize:none;overflow:hidden}
 .lnk{align-self:flex-start;background:none;border:0;color:var(--accent-d);font-size:13px;font-weight:600;padding:6px 0;min-height:32px}
@@ -738,12 +739,12 @@ function addNote(text,projectId,title){
 }
 function noteTitle(n){
   if(n.title&&n.title.trim())return n.title.trim();
-  var l=n.text.split('\n').filter(function(x){return x.trim();}); return l.length?(cleanLine(l[0])||l[0].trim()):'Tanpa judul';
+  var l=n.text.split('\n').filter(function(x){return x.trim();}); return l.length?unfmt(cleanLine(l[0])||l[0].trim()):'Tanpa judul';
 }
 function noteBody(n){
   var lines=n.text.split('\n');
   if(!(n.title&&n.title.trim())){var i=0;while(i<lines.length&&!lines[i].trim())i++;lines=lines.slice(i+1);}
-  return lines.join('\n').replace(/^\n+/,'').replace(/\s+$/,'');
+  return unfmt(lines.join('\n').replace(/^\n+/,'').replace(/\s+$/,''));
 }
 function projShort(t){var p=t.projectId?projById(t.projectId):null;return p&&!p.archived?p.name:'Tanpa projek';}
 function noteTasks(n){return S.tasks.filter(function(t){return t.noteId===n.id&&t.status!=='trash';});}
@@ -2809,7 +2810,7 @@ function saveNote(id,nr){
   }
   if(!nr)render();
 }
-function cleanLine(l){return l.trim().replace(/^([-*•]|\[[ xX]?\])\s*/,'').trim();}
+function cleanLine(l){return l.trim().replace(/^(?:[-*•]\s+|\[[ xX]?\]\s*)/,'').trim();}
 function createNoteTask(to){
   var f=ui.ntask; if(!f)return;
   var n=noteById(f.id); if(!n){ui.ntask=null;render();return;}
@@ -3058,6 +3059,32 @@ function parseLi(line){
   var num=/^\d/.test(m[2]);
   return {indent:m[1].length,mark:m[2],num:num,ck:(!num&&m[4])?(/[xX]/.test(m[4])?'x':' '):null,len:m[0].length,rest:line.slice(m[0].length)};
 }
+/* format tulisan lewat penanda: **tebal**, *miring*, __garis bawah__ (tetap teks biasa) */
+function fmtInline(t){
+  return esc(t).replace(/\*\*\*(\S|\S.*?\S)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(\S|\S.*?\S)\*\*/g,'<b>$1</b>')
+    .replace(/(^|[^\w])__(\S|\S.*?\S)__(?!\w)/g,'$1<u>$2</u>').replace(/(^|[^*\w])\*([^*\s](?:[^*\n]*?[^*\s])?)\*(?!\*)/g,'$1<i>$2</i>');
+}
+function unfmt(t){
+  return String(t).replace(/\*\*\*(\S|\S.*?\S)\*\*\*/g,'$1').replace(/\*\*(\S|\S.*?\S)\*\*/g,'$1')
+    .replace(/(^|[^\w])__(\S|\S.*?\S)__(?!\w)/g,'$1$2').replace(/(^|[^*\w])\*([^*\s](?:[^*\n]*?[^*\s])?)\*(?!\*)/g,'$1$2');
+}
+function wrapSel(ta,kind){
+  var m=kind==='bold'?'**':(kind==='und'?'__':'*'), v=ta.value, s=ta.selectionStart, e=ta.selectionEnd;
+  if(s===e){ /* tanpa blok: pakai kata di bawah kursor, atau sisipkan sepasang penanda */
+    var a=s, b=e; while(a>0&&/[^\s]/.test(v.charAt(a-1)))a--; while(b<v.length&&/[^\s]/.test(v.charAt(b)))b++;
+    if(a===b){taInsert(ta,m+m,s,s); ta.setSelectionRange(s+m.length,s+m.length); return;}
+    s=a; e=b;
+  }
+  while(s<e&&/\s/.test(v.charAt(s)))s++; while(e>s&&/\s/.test(v.charAt(e-1)))e--;
+  if(s===e)return;
+  var pre=(/\*+$/.exec(v.slice(0,s))||[''])[0].length, post=(/^\*+/.exec(v.slice(e))||[''])[0].length, n=m.length, wrapped;
+  if(kind==='und'){wrapped=v.slice(s-2,s)==='__'&&v.slice(e,e+2)==='__';}
+  else if(kind==='bold')wrapped=pre>=2&&post>=2;
+  else wrapped=pre%2===1&&post%2===1;
+  var sel=v.slice(s,e);
+  if(wrapped){taInsert(ta,sel,s-n,e+n); ta.setSelectionRange(s-n,s-n+sel.length);}
+  else{taInsert(ta,m+sel+m,s,e); ta.setSelectionRange(s+n,s+n+sel.length);}
+}
 function taInsert(ta,text,from,to){
   if(from!=null)ta.setSelectionRange(from,to);
   var ok=false;
@@ -3094,6 +3121,7 @@ function listShift(ta,dir){
 /* tombol bantu (untuk HP): poin, nomor, centang, geser */
 function listFormat(ta,kind){
   ta.focus();
+  if(kind==='bold'||kind==='ital'||kind==='und'){wrapSel(ta,kind);return;}
   if(kind==='in'||kind==='out'){listShift(ta,kind==='in'?1:-1);return;}
   var b=lineBlock(ta), v=ta.value, lines=v.slice(b.ls,b.le).split('\n'), single=lines.length===1, infos=lines.map(parseLi);
   function isKind(li){return !!li&&(kind==='b'?(!li.num&&li.ck===null):(kind==='n'?li.num:(!li.num&&li.ck!==null)));}
@@ -3110,7 +3138,7 @@ function listFormat(ta,kind){
   var pos=b.ls+txt.length; if(single)ta.setSelectionRange(pos,pos); else ta.setSelectionRange(b.ls,pos);
 }
 function listTool(id){
-  return '<div class="ltool" role="group" aria-label="Format daftar">'+[['b','Poin','Poin'],['n','1.','Nomor'],['c','☐ Centang','Centang'],['out','←','Geser ke kiri'],['in','→','Geser ke kanan']].map(function(x){
+  return '<div class="ltool" role="group" aria-label="Format daftar">'+[['b','Poin','Poin'],['n','1.','Nomor'],['c','☐ Centang','Centang'],['bold','<b>B</b>','Tebal (Ctrl+B)'],['ital','<i>I</i>','Miring (Ctrl+I)'],['und','<u>U</u>','Garis bawah (Ctrl+U)'],['out','←','Geser ke kiri'],['in','→','Geser ke kanan']].map(function(x){
     return '<button type="button" data-act="lfmt" data-id="'+id+'" data-key="'+x[0]+'" aria-label="'+x[2]+'" title="'+x[2]+'">'+x[1]+'</button>';
   }).join('')+'</div>';
 }
@@ -3126,14 +3154,14 @@ function renderNoteBody(n){
   var r=noteLines(n); if(!r.lines.length)return '';
   return r.lines.map(function(line,k){
     if(!line.trim())return '<div class="nl br"></div>';
-    var li=parseLi(line); if(!li)return '<div class="nl">'+esc(line)+'</div>';
+    var li=parseLi(line); if(!li)return '<div class="nl">'+fmtInline(line)+'</div>';
     var lv=Math.min(4,Math.floor(li.indent/2)), st=' style="--lv:'+lv+'"';
     if(li.ck!==null){
       var on=li.ck==='x';
-      return '<div class="nl ck'+(on?' on':'')+'"'+st+'><button type="button" class="ckb" data-act="ncheck" data-id="'+esc(n.id)+'" data-key="'+(r.st+k)+'" aria-pressed="'+on+'" aria-label="'+(on?'Batalkan centang':'Centang')+'"></button><span>'+esc(li.rest)+'</span></div>';
+      return '<div class="nl ck'+(on?' on':'')+'"'+st+'><button type="button" class="ckb" data-act="ncheck" data-id="'+esc(n.id)+'" data-key="'+(r.st+k)+'" aria-pressed="'+on+'" aria-label="'+(on?'Batalkan centang':'Centang')+'"></button><span>'+fmtInline(li.rest)+'</span></div>';
     }
-    if(li.num)return '<div class="nl li nm" data-n="'+esc(li.mark)+'"'+st+'>'+esc(li.rest)+'</div>';
-    return '<div class="nl li"'+st+'>'+esc(li.rest)+'</div>';
+    if(li.num)return '<div class="nl li nm" data-n="'+esc(li.mark)+'"'+st+'>'+fmtInline(li.rest)+'</div>';
+    return '<div class="nl li"'+st+'>'+fmtInline(li.rest)+'</div>';
   }).join('');
 }
 
@@ -3860,6 +3888,9 @@ document.addEventListener('keydown',function(e){
   LASTSHIFT=!!e.shiftKey;
   if(e.key==='Escape'&&DRAG){dragEnd(false);return;}
   if((e.key==='ArrowUp'||e.key==='ArrowDown')&&e.target&&e.target.classList&&e.target.classList.contains('h-grip')){e.preventDefault();nudgeTask(e.target.getAttribute('data-gid'),e.key==='ArrowUp'?-1:1);return;}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.target&&e.target.tagName==='TEXTAREA'&&e.target.hasAttribute('data-list')){
+    var fk=({b:'bold',i:'ital',u:'und'})[(e.key||'').toLowerCase()]; if(fk){e.preventDefault();wrapSel(e.target,fk);return;}
+  }
   if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.target&&e.target.tagName==='TEXTAREA'&&e.target.hasAttribute('data-list')){
     if(listShift(e.target,e.shiftKey?-1:1)){e.preventDefault();return;}
   }

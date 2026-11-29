@@ -116,7 +116,7 @@ Tempat aman untuk semua yang belum perlu dipikirkan hari ini. Pilih filter kerja
 <p align="center"><img src="docs/screenshots/nanti.png" alt="Halaman Nanti" width="820"></p>
 
 ### 7. Catatan
-Catatan punya **judul dan isi** yang boleh panjang, cocok untuk notulen rapat, ide, atau rencana. Mengetik `- ` atau `1. ` lalu Enter melanjutkan **daftar poin atau bernomor**, `- [ ] ` membuat **kotak centang** yang bisa diketuk, dan Tab menggeser tingkat. Tombol bantu di atas kolom tulis memudahkan di HP. Semuanya tetap teks biasa, jadi pencarian, sinkron, dan cadangan tidak berubah. Daftar catatan bisa **difilter** (Catatan saja, Berjalan, Tuntas, per projek), **dicari**, **disematkan**, dan **diurutkan** menurut waktu: terakhir diubah, terbaru dibuat, atau terlama dibuat.
+Catatan punya **judul dan isi** yang boleh panjang, cocok untuk notulen rapat, ide, atau rencana. Mengetik `- ` atau `1. ` lalu Enter melanjutkan **daftar poin atau bernomor**, `- [ ] ` membuat **kotak centang** yang bisa diketuk, dan Tab menggeser tingkat. Tombol bantu di atas kolom tulis memudahkan di HP. Semuanya tetap teks biasa, jadi pencarian, sinkron, dan cadangan tidak berubah. Daftar catatan bisa **difilter** (Catatan saja, Berjalan, Tuntas, per projek), **dicari**, **disematkan**, dan **diurutkan** menurut waktu: terakhir diubah, terbaru dibuat, atau terlama dibuat. Format tulisan lewat penanda: `**tebal**`, `*miring*`, `__garis bawah__` (tombol **B / I / U** atau Ctrl+B / I / U; catatan tetap teks biasa).
 
 <p align="center"><img src="docs/screenshots/catatan.png" alt="Daftar catatan dengan filter dan urutan" width="820"></p>
 
