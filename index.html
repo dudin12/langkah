@@ -2239,7 +2239,7 @@ function viewNote(){
   h+='<section class="note ntasks"><div style="font-weight:700;font-size:16px">Tugas dari catatan ini'+(tks.length?' <span class="small" style="font-weight:500">('+st.d+' dari '+st.n+' selesai)</span>':'')+'</div>';
   tks.forEach(function(t){
     var where=t.status==='done'?'Selesai':(t.status==='today'?'Hari Ini':'Tugas');
-    h+='<div class="ntrow'+(t.status==='done'?' d':'')+'"><span class="dot" aria-hidden="true"></span><button type="button" data-act="gototask" data-id="'+t.id+'" title="Buka tugas">'+esc(t.title)+'</button><span class="st pj">'+esc(projShort(t))+'</span><span class="st">'+where+'</span></div>';
+    h+='<div class="ntrow'+(t.status==='done'?' d':'')+'"><span class="dot" aria-hidden="true"></span><button type="button" data-act="trail" data-id="'+t.id+'" title="Buka detail tugas">'+esc(t.title)+'</button><span class="st pj">'+esc(projShort(t))+'</span><span class="st">'+where+'</span></div>';
   });
   if(!tks.length)h+='<div class="small">Belum ada. Blok sebagian tulisan di atas lalu tekan ikon tugas, atau tekan tombol di bawah.</div>';
   h+=noteTaskForm(n)+'</section>';
