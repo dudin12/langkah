@@ -2426,10 +2426,11 @@ function pjNoteRow(n){
 }
 function pjBody(p,isArea){
   var it=pjItems(p), f=pjF(), h='<div class="pj-items">';
-  if(f==='open'&&ui.pAdd===p.id)h+=addInput(p.id,'projtask','Tambah tugas di sini, lalu Enter','pt-'+p.id);
+  var adding=(f==='open'&&ui.pAdd===p.id);
   if(it.ts.length)h+='<div class="pj-sect">Tugas \u00b7 '+it.ts.length+'</div>'+it.ts.map(pjTaskRow).join('');
+  if(adding)h+=addInput(p.id,'projtask','Tambah tugas di sini, lalu Enter','pt-'+p.id);
   if(it.ns.length)h+='<div class="pj-sect">Catatan \u00b7 '+it.ns.length+'</div>'+it.ns.map(pjNoteRow).join('');
-  if(!it.ts.length&&!it.ns.length&&!(f==='open'&&ui.pAdd===p.id))h+='<div class="small" style="padding:6px 0">'+(f==='done'?'Belum ada tugas selesai di sini.':'Belum ada tugas atau catatan di sini.')+'</div>';
+  if(!it.ts.length&&!it.ns.length&&!adding)h+='<div class="small" style="padding:6px 0">'+(f==='done'?'Belum ada tugas selesai di sini.':'Belum ada tugas atau catatan di sini.')+'</div>';
   return h+'</div>';
 }
 function pjNode(p,isArea,flat){
@@ -2784,7 +2785,7 @@ function act(a,d){
     case 'notenew': if(ui.modal)modalClose(); ui.newDraft={title:'',text:''}; ui.newPin=false; ui.newProj=(d.key&&d.key!=='none')?d.key:''; if(ui.view!=='note')goView('note'); ui.noteId='new'; ui.edit={type:'note',id:'new'}; ui.ntask=null; ui.refocus='editnt'; break;
     case 'projnew': var pf=ui.filter||''; ui.modal={type:'proj',nonce:Date.now(),sel:d.key?d.key:(pf.indexOf('a:')===0&&areaById(pf.slice(2)))?pf:((pf&&pf!=='today'&&pf!=='all'&&pf!=='none'&&projById(pf))?'p:'+pf:'')}; if(ui.view==='dash'&&!d.key)ui.modal.sel=''; break;
     case 'modalclose': modalClose(); break;
-    case 'pjadd': ui.pAdd=d.key; ui.refocus='pt-'+d.key; break;
+    case 'pjadd': ui.pAdd=d.key; ui.pOpen[d.key]=true; ui.refocus='pt-'+d.key; break;
     case 'timeopen': ui.modal={type:'time',id:d.id,nonce:Date.now()}; break;
     case 'pickopen': ui.modal={type:'pick',id:d.key,nonce:Date.now()}; break;
     case 'pickok': var pkm=ui.modal, pks=Array.prototype.slice.call(document.querySelectorAll('.pk-i:checked')).map(function(e){return {k:e.getAttribute('data-kind'),id:e.getAttribute('data-id')};}); ui.modal=null; PM=''; if(pkm&&pkm.type==='pick')pickApply(pkm.id,pks); break;
