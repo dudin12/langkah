@@ -198,6 +198,7 @@ h2 .name-btn{font-size:20px}
 .compose{display:flex;flex-direction:column;gap:10px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:18px}
 .compose .btns{align-items:center}
 textarea.nt-area{width:100%;min-height:120px;border:1.5px solid var(--ctl);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical;background:#fff;font-family:inherit;color:inherit}
+textarea.nt-area[data-autosize]{resize:none;overflow:hidden;min-height:40vh}
 textarea.nt-area:focus{outline:3px solid rgba(43,107,97,.35);outline-offset:2px}
 .note{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .note.pin{border-color:#B7D3CA;background:#FBFDFC}
@@ -254,7 +255,25 @@ input.ntitle-in:focus{outline:3px solid rgba(43,107,97,.35);outline-offset:2px}
 .ntitle.open{cursor:pointer}
 .ntitle.open:hover span,.nprev:hover{color:var(--accent-d)}
 .nmore{align-self:flex-start;background:none;border:0;padding:4px 0;font-size:14px;font-weight:600;color:var(--accent);min-height:32px}
-.ndetail{padding:20px 22px;gap:10px}
+.ndetail{padding:20px 24px 26px;gap:12px}
+.ndetail .nhead{margin-bottom:0}
+.ntools{display:flex;gap:6px}
+.nic{width:40px;height:40px;border:1.5px solid var(--ctl);border-radius:12px;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.nic:hover,.nic:focus-visible{color:var(--accent);border-color:var(--accent)}
+.nic.on{color:var(--accent);background:var(--tint);border-color:var(--accent)}
+.editable{cursor:text;border-radius:10px}
+.editable:hover{background:rgba(43,107,97,.06)}
+.nbody.nempty{color:var(--muted);padding:14px 10px}
+.h-ndet .ntasks{padding:16px 22px}
+.h-stamp{font-size:12px;color:var(--muted);padding:8px 2px 2px}
+.h-arow{display:flex;align-items:center;gap:6px}
+.h-arow .h-fold{flex:1;min-width:0;width:auto}
+.h-here{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;font:inherit;font-size:12px;padding:3px 8px;color:var(--muted);cursor:pointer}
+.h-here:hover{border-color:var(--accent);color:var(--accent)}
+.h-aroot{font-weight:700;margin-top:4px}
+.h-note .h-tt{cursor:pointer}
+.h-npv{cursor:pointer}
+.h-npv:hover{color:var(--accent-d)}
 .ndtitle{font-size:28px;line-height:1.2;margin:2px 0 4px;overflow-wrap:anywhere}
 .ndetail .nbody{font-size:17px;line-height:1.7}
 .nsort{height:40px;flex:0 0 auto;min-width:236px}
@@ -585,7 +604,7 @@ button.dchip{cursor:pointer}
 .cb-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;cursor:pointer}
 .cb-btn>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cb-p{position:absolute;left:0;top:calc(100% + 6px);width:max(100%,360px);max-width:92vw;max-height:380px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;z-index:25}
-.cb-p.flow{position:static;width:100%;max-width:none;max-height:300px;box-shadow:none;background:var(--bg)}
+.cb-p.flow{flex:0 0 auto;position:static;width:100%;max-width:none;max-height:300px;box-shadow:none;background:var(--bg)}
 .cb-q{width:100%;height:40px;border:1.5px solid var(--ctl);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;margin-bottom:4px;background:var(--surface);color:inherit}
 .cb-o{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 10px;border:0;background:transparent;border-radius:9px;font-size:14px;color:inherit;align-items:baseline}
 .cb-o:hover,.cb-o.hi{background:var(--tint)}
@@ -603,9 +622,11 @@ button.dchip{cursor:pointer}
 .h-modal.small{width:min(500px,100%)}
 .h-mh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .h-mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.h-mf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.h-mf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;bottom:-20px;background:var(--surface);padding:10px 0 4px;margin-top:auto}
 .h-ti{width:100%;font:inherit;font-size:22px;font-weight:700;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:6px 0;outline:0;color:inherit}
-.h-ta{flex:1;min-height:200px;width:100%;resize:none;border:1.5px solid var(--ctl);border-radius:12px;background:transparent;padding:14px;font:inherit;font-size:16px;line-height:1.6;color:inherit}
+.h-modal>*{flex-shrink:0}
+.h-ta[data-autosize]{overflow:hidden}
+.h-ta{flex:1 0 auto;min-height:200px;width:100%;resize:none;border:1.5px solid var(--ctl);border-radius:12px;background:transparent;padding:14px;font:inherit;font-size:16px;line-height:1.6;color:inherit}
 .h-in{width:100%;height:44px;border:1.5px solid var(--ctl);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:transparent;color:inherit}
 .h-fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 @media (max-width:1000px){
@@ -700,7 +721,11 @@ function dayOf(iso){return new Date(iso).toDateString();}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function byId(id){for(var i=0;i<S.tasks.length;i++){if(S.tasks[i].id===id)return S.tasks[i];}return null;}
 function areaById(id){for(var i=0;i<S.areas.length;i++){if(S.areas[i].id===id)return S.areas[i];}return null;}
-function projById(id){for(var i=0;i<S.projects.length;i++){if(S.projects[i].id===id)return S.projects[i];}return null;}
+function projById(id){
+  for(var i=0;i<S.projects.length;i++){if(S.projects[i].id===id)return S.projects[i];}
+  var a=id?areaById(id):null; /* induk teratas boleh jadi tujuan langsung: dipakai sebagai projek bayangan */
+  return a?{id:a.id,areaId:a.id,name:a.name,archived:!!a.archived,isArea:true}:null;
+}
 function touch(t){t.updatedAt=now();}
 function addTask(title,status,projectId){
   var t={id:uid(),title:title,status:status,projectId:projectId||null,noteId:null,createdAt:now(),updatedAt:now(),doneAt:null,steps:[]};
@@ -771,7 +796,10 @@ function projLabel(t){
 }
 function projOptions(sel){
   var h='<option value="">Tanpa projek</option>';
-  projTreeList().forEach(function(p){h+='<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(projPathText(p))+'</option>';});
+  S.areas.filter(function(a){return !a.archived;}).forEach(function(a){
+    h+='<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>';
+    projTreeList().filter(function(p){return p.areaId===a.id;}).forEach(function(p){h+='<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(projPathText(p))+'</option>';});
+  });
   return h;
 }
 
@@ -829,7 +857,8 @@ function purge(cut){
   S.notes=S.notes.filter(function(n){ if(n.deleted&&old(n.deletedAt)){gone(n.id);return false;} return true; });
   var goneA={}; S.areas=S.areas.filter(function(a){ if(a.archived&&old(a.archivedAt)){goneA[a.id]=1;gone(a.id);return false;} return true; });
   var goneP={}; S.projects=S.projects.filter(function(p){ if(p.archived&&(old(p.archivedAt)||goneA[p.areaId])){goneP[p.id]=1;gone(p.id);return false;} return true; });
-  S.tasks.forEach(function(t){ if(t.projectId&&goneP[t.projectId])t.projectId=null; });
+  S.tasks.forEach(function(t){ if(t.projectId&&(goneP[t.projectId]||goneA[t.projectId]))t.projectId=null; });
+  S.notes.forEach(function(n){ if(n.projectId&&(goneP[n.projectId]||goneA[n.projectId]))n.projectId=null; });
   return before!==JSON.stringify([S.tasks.length,S.notes.length,S.areas.length,S.projects.length]);
 }
 function trashData(){
@@ -1645,7 +1674,10 @@ function triageBox(){
 
 function projOptionsFlat(sel){
   var h='<option value="">'+(sel?'Tanpa projek':'+ projek')+'</option>';
-  projTreeList().forEach(function(p){h+='<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(projPathText(p))+'</option>';});
+  S.areas.filter(function(a){return !a.archived;}).forEach(function(a){
+    h+='<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>';
+    projTreeList().filter(function(p){return p.areaId===a.id;}).forEach(function(p){h+='<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(projPathText(p))+'</option>';});
+  });
   return h;
 }
 function stepsPane(t,mode){
@@ -1810,17 +1842,21 @@ function viewTodayWide(){
 
 /* ---- Nanti: layar memilah. Daftar di kiri, tujuan (Hari ini, hari, projek) di kanan ---- */
 function laterAllowed(){return projAllowed(ui.lfilter);}
+function treeIndex(){
+  var m={}, seen={}, i=0;
+  projTreeList().forEach(function(p){if(!seen[p.areaId]){seen[p.areaId]=1;m[p.areaId]=i-0.5;} m[p.id]=i++;});
+  return m;
+}
 function projAllowed(f){
   f=f||'all'; if(f==='all')return null;
   if(f==='none')return {none:true};
   var set={};
-  if(f.indexOf('a:')===0){projTreeList().forEach(function(p){if(p.areaId===f.slice(2))set[p.id]=1;});}
+  if(f.indexOf('a:')===0){set[f.slice(2)]=1; projTreeList().forEach(function(p){if(p.areaId===f.slice(2))set[p.id]=1;});}
   else{set[f]=1; projDesc(f).forEach(function(p){set[p.id]=1;});}
   return set;
 }
 function laterGroups(all){
-  var map={}, order=[], tree={};
-  projTreeList().forEach(function(p,i){tree[p.id]=i;});
+  var map={}, order=[], tree=treeIndex();
   S.tasks.forEach(function(t){
     if(t.status!=='later')return;
     var p=t.projectId?projById(t.projectId):null; if(p&&!projActive(p))p=null;
@@ -1884,9 +1920,11 @@ function tgtPanel(kind){
   }
   h+='<div class="h-sect" style="padding-top:10px">Semua projek</div>';
   S.areas.filter(function(a){return !a.archived;}).forEach(function(a){
-    var kids=tree.filter(function(p){return p.areaId===a.id;}); if(!kids.length)return;
-    var sub=kids.reduce(function(n,p){return n+(cnt[p.id]||0);},0), open=tgtIsOpen(a.id);
-    h+='<button type="button" class="h-fold" data-act="tgtopen" data-key="'+esc(a.id)+'" data-exp="'+esc(a.id)+'" aria-expanded="'+(open?'true':'false')+'"><span class="h-chv'+(open?' open':'')+'">'+CHEV+'</span><span>'+esc(a.name)+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
+    var kids=tree.filter(function(p){return p.areaId===a.id;}), own=cnt[a.id]||0, dk='proj:'+esc(a.id);
+    if(!kids.length){h+='<button type="button" class="h-tgt h-aroot" data-drop="'+dk+'" data-act="tgt" data-key="'+dk+'"><span>'+esc(a.name)+'</span>'+(own?'<small>'+own+'</small>':'')+'</button>';return;}
+    var sub=own+kids.reduce(function(n,p){return n+(cnt[p.id]||0);},0), open=tgtIsOpen(a.id);
+    h+='<div class="h-arow" data-drop="'+dk+'"><button type="button" class="h-fold" data-act="tgtopen" data-key="'+esc(a.id)+'" data-exp="'+esc(a.id)+'" aria-expanded="'+(open?'true':'false')+'"><span class="h-chv'+(open?' open':'')+'">'+CHEV+'</span><span>'+esc(a.name)+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</button>'+
+      '<button type="button" class="h-here" data-act="tgt" data-key="'+dk+'" title="Taruh langsung di '+esc(a.name)+', tanpa projek di dalamnya" aria-label="Taruh langsung di '+esc(a.name)+'">langsung</button></div>';
     if(!open)return;
     kids.forEach(function(p){
       var anc=p.parentId, hide=false;
@@ -1906,7 +1944,7 @@ function trayHTML(kind){
   var isN=kind==='notes', cnt={};
   if(isN)S.notes.forEach(function(n){if(!n.deleted&&n.projectId)cnt[n.projectId]=(cnt[n.projectId]||0)+1;});
   else S.tasks.forEach(function(t){if(t.status==='later'&&t.projectId)cnt[t.projectId]=(cnt[t.projectId]||0)+1;});
-  var pr=projTreeList().sort(function(a,b){return (cnt[b.id]||0)-(cnt[a.id]||0);}).slice(0,8);
+  var pr=S.areas.filter(function(a){return !a.archived;}).map(function(a){return projById(a.id);}).concat(projTreeList()).sort(function(a,b){return (cnt[b.id]||0)-(cnt[a.id]||0);}).slice(0,8);
   function c(drop,l){return '<span class="h-tgt" data-drop="'+esc(drop)+'">'+l+'</span>';}
   var h=isN?'':c('today','Hari ini')+c('day:'+addDays(ymd(),1),'Besok');
   pr.forEach(function(p){h+=c('proj:'+p.id,esc(p.name));});
@@ -2040,24 +2078,35 @@ function noteRow(n){
   if(body)h+='<div class="nprev" data-act="opennote" data-id="'+n.id+'">'+esc(body)+'</div>';
   return h+'<button type="button" class="nmore" data-act="opennote" data-id="'+n.id+'">Lihat detail →</button></article>';
 }
+function nIcon(act,id,path,label,on){
+  return '<button type="button" class="nic'+(on?' on':'')+'" data-act="'+act+'" data-id="'+id+'" title="'+label+'" aria-label="'+label+'"'+(on===undefined?'':' aria-pressed="'+(!!on)+'"')+'>'+ico(path,20)+'</button>';
+}
+function noteCombo(n){
+  var pp=n.projectId?projById(n.projectId):null; if(pp&&!projActive(pp))pp=null;
+  if(!S.areas.some(function(a){return !a.archived;}))return '';
+  return '<div class="cb">'+comboTrig('nt:'+n.id,'tsel'+(pp?'':' none'),esc(pp?projPathText(pp):'+ projek'))+comboPanel('nt:'+n.id,assignItems(),n.projectId||'',false)+'</div>';
+}
 function viewNote(){
   var n=noteById(ui.noteId); if(!n||n.deleted){ui.view='notes';return viewNotes();}
   var editing=ui.edit&&ui.edit.type==='note'&&ui.edit.id===n.id;
-  var st=noteState(n), title=noteTitle(n), body=noteBody(n);
-  var h=wrapOpen()+'<button class="back" type="button" data-act="back">'+BACK+(ui.stack.length&&ui.stack[ui.stack.length-1]==='search'?'Hasil pencarian':'Semua catatan')+'</button>';
-  var meta='<div class="small">Dibuat '+esc(fmtDT(n.createdAt||n.updatedAt))+' · Diubah '+esc(fmtDT(n.updatedAt))+'</div>';
+  var st=noteState(n), title=noteTitle(n), body=noteBody(n), id=esc(n.id);
+  var meta='<span class="small">Dibuat '+esc(fmtDT(n.createdAt||n.updatedAt))+' \u00b7 Diubah '+esc(fmtDT(n.updatedAt))+'</span>';
+  var tools='<div class="ntools">'+(editing?'':nIcon('editnote',id,'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>','Ubah catatan'))+
+    nIcon('ntaskfrom',id,'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>','Buat tugas dari catatan ini')+
+    nIcon('notepin',id,'<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/>'+(n.pinned?'<path d="M4 4l16 16"/>':''),n.pinned?'Lepas sematan':'Sematkan',!!n.pinned)+
+    nIcon('notedel',id,'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>','Hapus catatan')+'</div>';
+  var h='<div class="h-page h-ndet">';
   if(editing){
-    h+='<article class="note ndetail nedit" id="note-'+n.id+'">'+meta+
-      '<label class="sr" for="editnt">Judul catatan</label><input id="editnt" class="ntitle-in" type="text" autocomplete="off" value="'+esc(n.title||'')+'" placeholder="'+esc(title)+'" data-ctrl="savenote" data-enter="notetitle" data-id="'+n.id+'">'+
-      listTool('editn')+'<textarea id="editn" class="nt-area" data-list data-ctrl="savenote" data-id="'+n.id+'" aria-label="Isi catatan" style="min-height:45vh">'+esc(n.text)+'</textarea>'+
+    h+='<article class="note ndetail nedit" id="note-'+id+'"><div class="nhead">'+meta+'<span class="grow"></span>'+tools+'</div>'+
+      '<label class="sr" for="editnt">Judul catatan</label><input id="editnt" class="ntitle-in" type="text" autocomplete="off" value="'+esc(n.title||'')+'" placeholder="'+esc(title)+'" data-ctrl="savenote" data-enter="notetitle" data-id="'+id+'">'+
+      listTool('editn')+'<textarea id="editn" class="nt-area" data-list data-autosize data-ctrl="savenote" data-id="'+id+'" aria-label="Isi catatan">'+esc(n.text)+'</textarea>'+
       '<div class="small">Ctrl+Enter atau klik di luar untuk menyimpan. Esc untuk batal.</div></article>';
   }else{
-    h+='<article class="note ndetail'+(n.pinned?' pin':'')+'" id="note-'+n.id+'">'+meta+'<h1 class="ndtitle">'+esc(title)+'</h1>'+
-      '<div class="nhead">'+noteBadge(st)+noteProjChip(n)+'<span class="grow"></span>'+
-      '<button class="btn-o nmini" type="button" data-act="editnote" data-id="'+n.id+'">Ubah</button>'+
-      '<button class="btn-o nmini" type="button" data-act="notepin" data-id="'+n.id+'" aria-pressed="'+(!!n.pinned)+'">'+(n.pinned?'Lepas sematan':'Sematkan')+'</button>'+
-      '<button class="btn-o nmini" type="button" data-act="notedel" data-id="'+n.id+'">Hapus</button></div>'+
-      (body?'<div class="nbody" data-nid="'+n.id+'">'+renderNoteBody(n)+'</div>':'<div class="small">Catatan ini belum punya isi.</div>')+'</article>';
+    h+='<article class="note ndetail'+(n.pinned?' pin':'')+'" id="note-'+id+'"><div class="nhead">'+meta+'<span class="grow"></span>'+tools+'</div>'+
+      '<h1 class="ndtitle editable" data-act="editnote" data-id="'+id+'" data-key="editnt" data-keepsel="1" title="Klik untuk mengubah judul">'+esc(title)+'</h1>'+
+      '<div class="nhead">'+noteBadge(st)+noteCombo(n)+'</div>'+
+      (body?'<div class="nbody editable" data-nid="'+id+'" data-act="editnote" data-id="'+id+'" data-keepsel="1" title="Klik untuk mengubah">'+renderNoteBody(n)+'</div>'
+           :'<div class="nbody editable nempty" data-act="editnote" data-id="'+id+'">Catatan ini belum punya isi. Klik di sini untuk menulis.</div>')+'</article>';
   }
   var tks=noteTasks(n);
   h+='<section class="note ntasks"><div style="font-weight:700;font-size:16px">Tugas dari catatan ini'+(tks.length?' <span class="small" style="font-weight:500">('+st.d+' dari '+st.n+' selesai)</span>':'')+'</div>';
@@ -2065,7 +2114,7 @@ function viewNote(){
     var where=t.status==='done'?'Selesai':(t.status==='today'?'Hari Ini':'Nanti');
     h+='<div class="ntrow'+(t.status==='done'?' d':'')+'"><span class="dot" aria-hidden="true"></span><button type="button" data-act="gototask" data-id="'+t.id+'" title="Buka tugas">'+esc(t.title)+'</button><span class="st pj">'+esc(projShort(t))+'</span><span class="st">'+where+'</span></div>';
   });
-  if(!tks.length)h+='<div class="small">Belum ada. Blok sebagian tulisan di atas, lalu tekan tombol di bawah, supaya judul tugasnya terisi otomatis.</div>';
+  if(!tks.length)h+='<div class="small">Belum ada. Blok sebagian tulisan di atas lalu tekan ikon tugas, atau tekan tombol di bawah.</div>';
   h+=noteTaskForm(n)+'</section>';
   return h+'</div>';
 }
@@ -2078,7 +2127,7 @@ function noteCmp(a,b){
   return sk==='old'?(x<y?-1:1):(x<y?1:-1);
 }
 function noteGroups(all){
-  var tree={}, map={}, order=[]; projTreeList().forEach(function(p,i){tree[p.id]=i;});
+  var tree=treeIndex(), map={}, order=[];
   S.notes.filter(function(n){return !n.deleted&&(all||noteMatches(n));}).sort(noteCmp).forEach(function(n){
     var p=n.projectId?projById(n.projectId):null; if(p&&!projActive(p))p=null;
     var k=p?p.id:'none'; if(!map[k]){map[k]={key:k,p:p,tasks:[]};order.push(k);} map[k].tasks.push(n);
@@ -2104,10 +2153,11 @@ function nRow(n){
   return '<div class="h-task h-note'+(picked?' picked':'')+'" id="task-'+id+'" data-tid="'+id+'"><div class="h-trow">'+
     '<button type="button" class="h-grip" id="gr-'+id+'" data-gid="'+id+'" aria-label="Pindahkan: '+esc(title)+' (seret)"><svg width="14" height="22" viewBox="0 0 14 24" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="6" r="1.6"/><circle cx="10" cy="6" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="10" cy="18" r="1.6"/></g></svg></button>'+
     (ui.selMode?'<button type="button" class="h-sbox'+(picked?' on':'')+'" data-act="selt" data-id="'+id+'" aria-pressed="'+(!!picked)+'" aria-label="Pilih: '+esc(title)+'">'+CHECK_S+'</button>':'')+
-    '<button type="button" class="h-tt" data-act="notemodal" data-id="'+id+'" title="Buka catatan">'+esc(title)+'</button>'+noteBadge(st)+
+    '<button type="button" class="h-tt" data-act="opennote" data-id="'+id+'" title="Buka catatan">'+esc(title)+'</button>'+noteBadge(st)+
+    '<button type="button" class="h-pinb" data-act="ntaskfrom" data-id="'+id+'" title="Buat tugas dari catatan ini" aria-label="Buat tugas dari: '+esc(title)+'">'+ico('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>',16)+'</button>'+
     '<button type="button" class="h-pinb'+(n.pinned?' on':'')+'" data-act="notepin" data-id="'+id+'" aria-pressed="'+(!!n.pinned)+'" title="'+(n.pinned?'Lepas sematan':'Sematkan')+'" aria-label="'+(n.pinned?'Lepas sematan: ':'Sematkan: ')+esc(title)+'">'+ico('<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/>',16)+'</button>'+
     '<button type="button" class="h-del" data-act="notedel" data-id="'+id+'" title="Hapus" aria-label="Hapus: '+esc(title)+'">'+ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',16)+'</button></div>'+
-    '<div class="h-nbody">'+(pv?'<div class="h-npv">'+esc(pv)+'</div>':'')+
+    '<div class="h-nbody">'+(pv?'<div class="h-npv" data-act="opennote" data-id="'+id+'">'+esc(pv)+'</div>':'')+
     '<div class="h-nmeta"><div class="cb">'+comboTrig('nt:'+n.id,'tsel'+(pp?'':' none'),esc(pp?projPathText(pp):'+ projek'))+comboPanel('nt:'+n.id,assignItems(),n.projectId||'',false)+'</div><span>Dibuat '+esc(fmtDT(n.createdAt||n.updatedAt))+' \u00b7 Diubah '+esc(fmtDT(n.updatedAt))+'</span></div></div></div>';
 }
 function noteGroupCard(g){
@@ -2180,7 +2230,7 @@ function projRow(p){
 }
 /* ---- Projek: folder untuk tugas dan catatan, tampil sebagai pohon ---- */
 function pjSet(p){var o={}; o[p.id]=1; projDesc(p.id).forEach(function(c){o[c.id]=1;}); return o;}
-function pjAreaSet(a){var o={}; S.projects.forEach(function(p){if(p.areaId===a.id&&!p.archived)o[p.id]=1;}); return o;}
+function pjAreaSet(a){var o={}; o[a.id]=1; S.projects.forEach(function(p){if(p.areaId===a.id&&!p.archived)o[p.id]=1;}); return o;}
 function pjRoll(ids){
   var r={open:0,done:0,notes:0,due:null};
   S.tasks.forEach(function(t){
@@ -2326,7 +2376,7 @@ function render(){
   growAll(); paintQuick(); paintModal();
   document.title=sessList().some(function(x){return clockInfo(x).over;})?'\u23f0 Waktu habis \u00b7 Langkah':'Langkah';
   saveView();
-  if(ui.refocus){var el=document.getElementById(ui.refocus);if(el){el.focus();if(el.id==='nsearch'||el.id==='newnote'||el.id==='gsearch'||el.id==='capture'||el.id==='combo-q'||el.id==='pq'){var L=el.value.length;try{el.setSelectionRange(L,L);}catch(x){}}else if(el.select&&(el.tagName==='INPUT'||el.hasAttribute('data-grow'))&&el.value)el.select();}ui.refocus=null;}
+  if(ui.refocus){var el=document.getElementById(ui.refocus);if(el){el.focus();if(el.id==='nsearch'||el.id==='newnote'||el.id==='gsearch'||el.id==='capture'||el.id==='combo-q'||el.id==='pq'||el.id==='editn'){var L=el.value.length;try{el.setSelectionRange(L,L);}catch(x){}}else if(el.select&&(el.tagName==='INPUT'||el.hasAttribute('data-grow'))&&el.value)el.select();}ui.refocus=null;}
   if(ui.scrollTo){var se2=document.getElementById(ui.scrollTo);if(se2){try{se2.scrollIntoView({block:'center'});}catch(x){}se2.classList.add('flash');}ui.scrollTo='';}
 }
 var toastTimer=null;
@@ -2556,7 +2606,7 @@ function act(a,d){
     case 'capclr': ui.cap.sched=''; break;
     case 'tuangadd': tuangAdd(false); return;
     case 'focusadd': ui.refocus=d.key; break;
-    case 'notemodal': ui.modal={type:'note',id:d.id,nonce:Date.now()}; break;
+    case 'notemodal': if(noteById(d.id)){if(ui.modal)modalClose(); goView('note'); ui.noteId=d.id; ui.edit=null; ui.ntask=null;} break;
     case 'notenew': ui.modal={type:'note',id:null,proj:d.key||'',nonce:Date.now()}; break;
     case 'projnew': var pf=ui.filter||''; ui.modal={type:'proj',nonce:Date.now(),sel:d.key?d.key:(pf.indexOf('a:')===0&&areaById(pf.slice(2)))?pf:((pf&&pf!=='today'&&pf!=='all'&&pf!=='none'&&projById(pf))?'p:'+pf:'')}; if(ui.view==='dash'&&!d.key)ui.modal.sel=''; break;
     case 'modalclose': modalClose(); break;
@@ -2662,7 +2712,8 @@ function act(a,d){
     case 'density': PREF.calm=(d.key==='calm'); savePref(); break;
     case 'captype': ui.capType=d.key; ui.refocus='capture'; break;
     case 'notesave': saveNewNote(); return;
-    case 'editnote': ui.edit={type:'note',id:d.id}; ui.ntask=null; ui.view='note'; ui.noteId=d.id; ui.refocus='editn'; break;
+    case 'editnote': ui.edit={type:'note',id:d.id}; ui.ntask=null; ui.view='note'; ui.noteId=d.id; ui.refocus=d.key||'editn'; break;
+    case 'ntaskfrom': if(noteById(d.id)){if(ui.modal)modalClose(); if(ui.view!=='note'||ui.noteId!==d.id)goView('note'); ui.noteId=d.id; ui.edit=null; ui.ntask={id:d.id,title:ui.selText||''}; ui.selText=''; ui.exp['note:'+d.id]=true; ui.refocus='nttitle';} break;
     case 'togglenote': ui.exp['note:'+d.id]=!isOpen('note:'+d.id,0); if(!ui.exp['note:'+d.id]&&ui.ntask&&ui.ntask.id===d.id)ui.ntask=null; break;
     case 'nfilter': ui.noteFilter=d.key; break;
     case 'ntaskopen': ui.ntask={id:d.id,title:ui.selText||''}; ui.selText=''; ui.exp['note:'+d.id]=true; ui.edit=null; ui.refocus='nttitle'; break;
@@ -3085,7 +3136,7 @@ function renderNoteBody(n){
 
 /* ---------- Kolom ketik yang ikut membesar ---------- */
 function grow(el){if(!el||!el.style)return;el.style.height='auto';if(el.scrollHeight)el.style.height=el.scrollHeight+'px';}
-function growAll(){Array.prototype.forEach.call(document.querySelectorAll('textarea[data-grow]'),grow);}
+function growAll(){Array.prototype.forEach.call(document.querySelectorAll('textarea[data-grow],textarea[data-autosize]'),grow);}
 
 /* ---------- Tangkap cepat dari mana saja (tombol +) ---------- */
 var PQ='';
@@ -3126,6 +3177,7 @@ function captureNote(){
    ==================================================================== */
 var LASTSHIFT=false, PM='';
 function projPath(p){
+  if(p&&p.isArea)return [p.name];
   var out=[], x=p, g=0;
   while(x&&g++<10){out.unshift(x.name);x=x.parentId?projById(x.parentId):null;}
   var a=areaById(p.areaId); if(a)out.unshift(a.name);
@@ -3243,9 +3295,8 @@ function optLabel(it,flat){
 function assignItems(){
   var a=[{v:'',t:'Tanpa projek'}], tree=projTreeList();
   S.areas.filter(function(x){return !x.archived;}).forEach(function(ar){
-    var kids=tree.filter(function(p){return p.areaId===ar.id;}); if(!kids.length)return;
-    a.push({g:ar.name,bold:true});
-    kids.forEach(function(p){var pa=projPath(p);a.push({v:p.id,path:pa,depth:pa.length-1});});
+    a.push({v:ar.id,path:[ar.name],depth:0,root:true});
+    tree.filter(function(p){return p.areaId===ar.id;}).forEach(function(p){var pa=projPath(p);a.push({v:p.id,path:pa,depth:pa.length-1});});
   });
   return a;
 }
@@ -3327,13 +3378,13 @@ function comboPick(v){
   else if(id==='lfilter'){ui.lfilter=v;}
   else if(id==='nfilter'){ui.nfilter=v;}
   else if(id==='nbulk'){applyNoteDrop(selNoteIds(),v?'proj:'+v:'none');}
-  else if(id.indexOf('nt:')===0){var nt=noteById(id.slice(3)); if(nt){nt.projectId=v||null; save();}}
+  else if(id.indexOf('nt:')===0){var nt=noteById(id.slice(3)); if(nt){nt.projectId=v||null; nt.updatedAt=now(); save();}}
   else if(id==='bulk'){applyDropMany(selIds(),v?'proj:'+v:'none');}
   else if(id==='mnproj'){modalKeep(); if(ui.modal){ui.modal.draft=ui.modal.draft||{};ui.modal.draft.proj=v;ui.modal.nonce=Date.now();}}
   else if(id==='mpin'){modalKeep(); if(ui.modal){ui.modal.sel=v;ui.modal.nonce=Date.now();}}
 }
 function projChip(t){
-  if(!S.projects.some(function(p){return !p.archived;}))return '';
+  if(!S.areas.some(function(a){return !a.archived;}))return '';
   var lab=projLabel(t), id='tk:'+t.id;
   return '<div class="cb">'+comboTrig(id,'tsel'+(lab?'':' none'),esc(lab||'+ projek'))+comboPanel(id,assignItems(),t.projectId||'',false)+'</div>';
 }
@@ -3411,7 +3462,7 @@ function hubGroups(mode){
     if(mode==='none'&&p)return;
     var k=p?p.id:'none'; if(!map[k]){map[k]={key:k,p:p,tasks:[]};order.push(k);} map[k].tasks.push(t);
   });
-  var tree={}; projTreeList().forEach(function(p,i){tree[p.id]=i;});
+  var tree=treeIndex();
   var gs=order.map(function(k){
     var g=map[k];
     g.tasks.sort(taskOrder);
@@ -3442,7 +3493,8 @@ function tkRow(t,n){
     h+='<div class="h-open">'+(done?'':'<div class="h-act"><button class="btn-o btn-g nmini" type="button" data-act="start" data-id="'+id+'">'+(isLive(t.id)?'Lanjutkan':'Mulai')+'</button>'+
       (t.status==='today'?'<button class="btn-o nmini" type="button" data-act="postpone" data-id="'+id+'">Tunda</button>':'<button class="btn-o nmini" type="button" data-act="totoday" data-id="'+id+'">Ke Hari Ini</button>')+
       projChip(t)+'<button class="btn-o nmini" type="button" data-act="trashtask" data-id="'+id+'">Buang</button></div>')+
-      '<div class="rowpane">'+stepsPane(t,'row')+'</div></div>';
+      '<div class="rowpane">'+stepsPane(t,'row')+'</div>'+
+      '<div class="h-stamp">Dibuat '+esc(fmtDT(t.createdAt||t.updatedAt))+' \u00b7 Diubah '+esc(fmtDT(t.updatedAt||t.createdAt))+(done&&t.doneAt?' \u00b7 Selesai '+esc(fmtDT(t.doneAt)):'')+'</div></div>';
   }
   return h+'</div>';
 }
@@ -3478,7 +3530,8 @@ function hubProjectView(p){
   return h+'<div style="text-align:right"><button type="button" class="btn-o nmini" data-act="projarch" data-id="'+esc(p.id)+'">Arsipkan projek</button></div>';
 }
 function hubAreaView(a){
-  var h='';
+  var h='', ap=projById(a.id), d0=projNode(ap);
+  if(d0.ts.length||d0.ns.length)h+=groupCard({key:a.id,p:ap,tasks:d0.ts},d0.ns);
   projTreeList().filter(function(p){return p.areaId===a.id;}).forEach(function(q){
     var d=projNode(q); if(!d.ts.length&&!d.ns.length)return;
     h+=groupCard({key:q.id,p:q,tasks:d.ts},d.ns);
@@ -3522,7 +3575,7 @@ function noteModalHTML(m){
     '<div class="h-mrow"><span class="small">Projek</span><div class="cb">'+comboTrig('mnproj','h-sel cb-btn','<span>'+labelOf(items,pj,'Tanpa projek')+'</span>'+ico('<path d="M6 9l6 6 6-6"/>',14))+'</div></div>'+comboPanel('mnproj',items,pj,true)+
     '<input type="hidden" id="mn-proj" value="'+esc(pj)+'">'+
     listTool('mn-text')+
-    '<textarea id="mn-text" class="h-ta" data-list data-ctrl="note-modal" aria-label="Isi catatan" placeholder="Tulis di sini. Boleh panjang.">'+esc(text)+'</textarea>'+
+    '<textarea id="mn-text" class="h-ta" data-list data-autosize data-ctrl="note-modal" aria-label="Isi catatan" placeholder="Tulis di sini. Boleh panjang.">'+esc(text)+'</textarea>'+
     '<div class="h-mf">'+(n?'<button type="button" class="btn-o nmini" data-act="opennote" data-id="'+esc(n.id)+'">Tugas dari catatan ini\u2026</button>':'<span class="small">Tersimpan otomatis saat ditutup.</span>')+'<button type="button" class="btn" data-act="modalclose">Selesai</button></div></div></div>';
 }
 function projInOptions(sel){
@@ -3704,6 +3757,7 @@ document.addEventListener('click',function(e){
   if(ui.combo&&!(e.target.closest&&e.target.closest('.cb,.cb-p,.cb-t'))){comboClose();render();}
   var el=e.target.closest('[data-act]'); if(!el)return;
   var g=function(n){return el.getAttribute(n);};
+  if(g('data-act')==='editnote'&&g('data-keepsel')){var sl=window.getSelection&&window.getSelection(); if(sl&&!sl.isCollapsed&&String(sl).length)return;}
   if(g('data-act')==='datepick'){
     var di=el.parentNode&&el.parentNode.querySelector('input[type="date"]'); if(!di)return;
     try{if(di.showPicker){di.showPicker();return;}}catch(x){}
@@ -3717,7 +3771,7 @@ function readSel(id){
   return s.toString().replace(/\s+/g,' ').trim().slice(0,140);
 }
 document.addEventListener('pointerdown',function(e){
-  var b=e.target.closest&&e.target.closest('[data-act="ntaskopen"]'); if(b)ui.selText=readSel(b.getAttribute('data-id'));
+  var b=e.target.closest&&e.target.closest('[data-act="ntaskopen"],[data-act="ntaskfrom"]'); if(b)ui.selText=readSel(b.getAttribute('data-id'));
 });
 document.addEventListener('change',function(e){
   var el=e.target; if(el&&el.getAttribute&&el.getAttribute('data-change')==='capproj')ui.capProject=el.value;
@@ -3760,7 +3814,7 @@ document.addEventListener('input',function(e){
   var el=e.target; if(!el||!el.getAttribute)return;
   if(el.tagName==='TEXTAREA'){
     if(el.hasAttribute('data-enter')&&el.getAttribute('data-enter')!=='capture2'&&/[\r\n]/.test(el.value)){var cp=el.selectionStart;el.value=el.value.replace(/[\r\n]+/g,' ');try{el.setSelectionRange(cp,cp);}catch(x){}}
-    if(el.hasAttribute('data-grow'))grow(el);
+    if(el.hasAttribute('data-grow')||el.hasAttribute('data-autosize'))grow(el);
   }
   var k=el.getAttribute('data-input');
   if(k==='newnote')ui.noteDraft=el.value;
