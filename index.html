@@ -429,6 +429,12 @@ button.dchip{cursor:pointer}
 .wday.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .wday h3,.wpool h3{margin:0;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
 .wday h3 span:first-child{overflow-wrap:anywhere}
+.wdopen{border:0;background:none;padding:0;font:inherit;font-weight:600;color:inherit;text-align:left;cursor:pointer}
+.wdopen:hover{color:var(--accent-d);text-decoration:underline}
+.wdaybig{min-height:200px}
+.wdlab{font-size:18px}
+.wpi{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.wpi .wblock{width:100%}
 .wday.over,.wpool.over{outline:2px dashed var(--accent);background:var(--tint)}
 .wblock{display:flex}
 .wcard{width:100%;text-align:left;padding:9px 11px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.35;overflow-wrap:anywhere;cursor:grab;color:inherit;min-height:40px}
@@ -2374,7 +2380,7 @@ function viewFocus(){
   var eyebrow=(pl?esc(pl)+' · ':'')+(cs?(esc(t.title)+' · langkah ke-'+(cs.index+1)):'Satu tugas, satu langkah');
   var big=cs?cs.step.text:t.title;
   var circ=2*Math.PI*104;
-  var h='<div class="focus"><div class="ftop"><button class="back" type="button" data-act="leave">'+BACK+'Kembali ke Hari Ini</button>'+
+  var h='<div class="focus"><div class="ftop"><button class="back" type="button" data-act="leave">'+BACK+'Kembali</button>'+
     '<div class="btns">'+(permState()!=='granted'?'<button class="fbtn" type="button" data-act="nav" data-view="notif">Notifikasi belum aktif</button>':'')+'<button class="fbtn" type="button" data-act="togglesound" aria-pressed="'+(PREF.mute?'false':'true')+'">Bunyi: '+(PREF.mute?'mati':'nyala')+'</button><button class="fbtn" type="button" data-act="timerpick" aria-pressed="'+(f.timerMin?'true':'false')+'">'+(f.timerMin?('Timer '+f.timerMin+' menit'):'Pasang timer (opsional)')+'</button></div></div>';
   if(ui.timerPick){
     h+='<div class="btns" style="justify-content:center;margin-top:14px">';
@@ -2484,11 +2490,11 @@ function ringTick(){
   });
 }
 function startFocus(id){
-  if(isLive(id)){ui.cur=id;ui.view='focus';ui.timerPick=false;ui.edit=null;return;}
+  if(isLive(id)){ui.cur=id;goView('focus');ui.timerPick=false;ui.edit=null;return;}
   S.sess[id]={id:id,start:Date.now(),timerMin:0,upd:now()};
   ui.cur=id; save(); sessSync(); swState();
   if(window.Notification&&Notification.permission==='granted')notifySession(S.sess[id]);else notifyAsk();
-  ui.view='focus';ui.timerPick=false;ui.edit=null;
+  goView('focus');ui.timerPick=false;ui.edit=null;
 }
 function setTimer(f,m){
   if(!f)return;
@@ -2502,7 +2508,7 @@ function endFocus(id){
   swState();
   if(id){ringStop(id);clearAlerted(id);notifyClear('langkah-sess-'+id);notifyClear('langkah-over-'+id);delete NS[id];}
   save(); sessSync();
-  if(ui.cur===id){ui.cur=null;if(ui.view==='focus')ui.view='today';}
+  if(ui.cur===id){ui.cur=null;if(ui.view==='focus')leaveDetail('today');}
   ui.timerPick=false;
 }
 function focusBar(){
@@ -2621,9 +2627,9 @@ function sessAction(a,id){
   if(a==='end'){endFocus(id);toast('Sesi diakhiri.');}
   else if(a==='plus5'){setTimer(s,5);toast('Timer 5 menit lagi.');}
   else if(a==='done'){
-    if(pendingSteps(t)>0){toast('Masih ada langkah yang belum selesai.');ui.cur=id;ui.view='focus';if(!clockInfo(s).over)notifySession(s,true);}
+    if(pendingSteps(t)>0){toast('Masih ada langkah yang belum selesai.');ui.cur=id;goView('focus');if(!clockInfo(s).over)notifySession(s,true);}
     else{setStatus(t,'done');save();endFocus(id);toast('Tugas beres. Kamu hebat.');}
-  }else{ui.cur=id;ui.view='focus';if(!clockInfo(s).over)notifySession(s,true);}
+  }else{ui.cur=id;goView('focus');if(!clockInfo(s).over)notifySession(s,true);}
   render();
 }
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
@@ -2724,8 +2730,8 @@ function act(a,d){
     case 'postpone': if(t){setStatus(t,'later');save();toast('Dipindah ke Nanti.');} break;
     case 'totoday': if(t){setStatus(t,'today');save();toast('Masuk Hari Ini.');} break;
     case 'trail': if(t){goView('trail'); ui.trailId=t.id; ui.edit=null; ui.selMode=false; ui.sel={};} break;
-    case 'leave': ui.view='today'; ui.timerPick=false; break;
-    case 'resume': var rs=d.id?S.sess[d.id]:F(); if(rs&&!rs.end&&byId(rs.id)){ui.cur=rs.id;ui.view='focus';ui.timerPick=false;ringStop(rs.id);} break;
+    case 'leave': ui.timerPick=false; leaveDetail('today'); break;
+    case 'resume': var rs=d.id?S.sess[d.id]:F(); if(rs&&!rs.end&&byId(rs.id)){ui.cur=rs.id;goView('focus');ui.timerPick=false;ringStop(rs.id);} break;
     case 'endsession': endFocus(d.id||ui.cur); toast('Sesi diakhiri.'); break;
     case 'togglesound': PREF.mute=!PREF.mute; savePref(); if(!PREF.mute){audioUnlock();beep();} break;
     case 'helptoggle': ui.exp[d.key]=!isOpen(d.key,false); break;
@@ -2843,6 +2849,10 @@ function act(a,d){
     case 'stepord': ui.ord[d.key]=!ui.ord[d.key]; break;
     case 'schedq': applyDate(d.id,'sched',addDays(ymd(),parseInt(d.key,10)||1)); break;
     case 'dateclear': applyDate(d.id,d.key,''); break;
+    case 'wkmode': PREF.wkmode=(d.key==='day')?'day':'week'; savePref(); break;
+    case 'daygo': ui.dayOff=(d.key==='0')?0:Math.max(0,Math.min(90,(ui.dayOff||0)+(parseInt(d.key,10)||0))); break;
+    case 'wkopen': PREF.wkmode='day'; savePref(); ui.dayOff=Math.max(0,dayDiff(d.key)); break;
+    case 'wkput': applyDate(d.id,'sched',d.key); break;
     case 'weekgo': ui.weekOff=Math.max(0,Math.min(12,(ui.weekOff||0)+(parseInt(d.key,10)||0))); break;
     case 'pagiclose': PREF.pagiOff=ymd(); savePref(); break;
     case 'enterbtn': var eb=document.getElementById(d.key); if(eb&&eb.value.trim()){triggerEnter(eb);return;} if(eb)eb.focus(); return;
@@ -3082,13 +3092,35 @@ function viewWeek(){
     var ts=S.tasks.filter(function(t){return isT?t.status==='today':(t.status==='later'&&t.sched===dt);}).sort(byDue);
     var dues=S.tasks.filter(function(t){return t.due===dt&&t.status!=='done'&&t.status!=='trash';});
     cols+='<section class="wday'+(isT?' today':'')+'" data-date="'+dt+'" aria-label="'+esc(fmtYmd(dt,true))+'">'+
-      '<h3><span>'+(isT?'Hari ini':esc(fmtYmd(dt)))+'</span><span class="small" title="'+ts.length+' tugas">'+(ts.length||'')+'</span></h3>'+
+      '<h3><button type="button" class="wdopen" data-act="wkopen" data-key="'+dt+'" title="Lihat hari ini saja">'+(isT?'Hari ini':esc(fmtYmd(dt)))+'</button><span class="small" title="'+ts.length+' tugas">'+(ts.length||'')+'</span></h3>'+
       (ts.length>=6?'<span class="dchip soon">Agak padat</span>':'')+
       ts.map(wkCard).join('')+
       dues.map(function(t){return '<div class="wdue">Tenggat · '+esc(t.title)+'</div>';}).join('')+
       (!ts.length&&!dues.length?'<div class="small wempty">Kosong</div>':'')+'</section>';
   }
-  var h='<div class="wrap wk"><header><h1>Jadwal</h1><p class="sub">Lihat beban tiap hari, lalu atur kapan tugas muncul di Hari Ini. Di komputer, seret tugas ke hari yang pas. Di HP, ketuk tugas untuk memilih tanggal.</p></header>'+
+  var mode=PREF.wkmode==='day'?'day':'week';
+  function mchip(k,l){return '<button type="button" class="fchip" data-act="wkmode" data-key="'+k+'" aria-pressed="'+(mode===k?'true':'false')+'">'+l+'</button>';}
+  var toggle='<div class="filters" role="group" aria-label="Tampilan jadwal">'+mchip('day','Hari')+mchip('week','Minggu')+'</div>';
+  if(mode==='day'){
+    var doff=Math.max(0,Math.min(90,ui.dayOff||0)), dd=addDays(t0,doff), isT2=(doff===0);
+    var dts=S.tasks.filter(function(t){return isT2?t.status==='today':(t.status==='later'&&t.sched===dd);}).sort(byDue);
+    var ddues=S.tasks.filter(function(t){return t.due===dd&&t.status!=='done'&&t.status!=='trash';});
+    var lab=doff===0?'Hari ini':(doff===1?'Besok':fmtYmd(dd,true));
+    var put=function(t){return '<div class="wpi">'+wkCard(t)+'<button type="button" class="btn-o nmini" data-act="wkput" data-id="'+esc(t.id)+'" data-key="'+dd+'">+ '+esc(doff===0?'Hari ini':(doff===1?'Besok':fmtYmd(dd)))+'</button></div>';};
+    return '<div class="wrap wk"><header><h1>Jadwal</h1><p class="sub">Satu hari dalam satu waktu. Taruh tugas dari bawah ke hari ini, atau seret ke hari yang pas.</p></header>'+toggle+
+      '<div class="btns" style="align-items:center"><button class="btn-o" type="button" data-act="daygo" data-key="-1"'+(doff<=0?' disabled':'')+'>\u2190 Sebelumnya</button>'+
+      '<b class="wdlab">'+esc(lab)+(doff<=1?' <span class="small">'+esc(fmtYmd(dd,true))+'</span>':'')+'</b>'+
+      '<button class="btn-o" type="button" data-act="daygo" data-key="1"'+(doff>=90?' disabled':'')+'>Berikutnya \u2192</button>'+
+      (doff>0?'<button class="btn-o" type="button" data-act="daygo" data-key="0">Hari ini</button>':'')+'</div>'+
+      '<section class="wday wdaybig'+(isT2?' today':'')+'" data-date="'+dd+'" aria-label="'+esc(fmtYmd(dd,true))+'"><h3><span>'+esc(lab)+'</span><span class="small">'+(dts.length?dts.length+' tugas':'')+'</span></h3>'+
+      (dts.length>=6?'<span class="dchip soon">Agak padat</span>':'')+
+      (dts.length?'<div class="wpoolgrid">'+dts.map(wkCard).join('')+'</div>':'')+
+      ddues.map(function(t){return '<div class="wdue">Tenggat \u00b7 '+esc(t.title)+'</div>';}).join('')+
+      (!dts.length&&!ddues.length?'<div class="small wempty">Belum ada tugas di hari ini. Taruh dari daftar di bawah.</div>':'')+'</section>'+
+      '<section class="wpool" data-pool="1"><div class="ghead"><b>Belum dijadwalkan</b><span class="small">'+pool.length+' tugas</span></div>'+
+      (pool.length?'<div class="wpoolgrid">'+pool.slice(0,40).map(put).join('')+'</div>'+(pool.length>40?'<div class="small">dan '+(pool.length-40)+' lainnya</div>':''):'<div class="small">Semua sudah punya jadwal.</div>')+'</section></div>';
+  }
+  var h='<div class="wrap wk"><header><h1>Jadwal</h1><p class="sub">Lihat beban tiap hari, lalu atur kapan tugas muncul di Hari Ini. Di komputer, seret tugas ke hari yang pas. Di HP, ketuk tugas untuk memilih tanggal.</p></header>'+toggle+
     '<div class="btns" style="align-items:center"><button class="btn-o" type="button" data-act="weekgo" data-key="-1"'+(off<=0?' disabled':'')+'>← Sebelumnya</button>'+
     '<span class="small">'+esc(fmtYmd(start))+' – '+esc(fmtYmd(addDays(start,6)))+'</span>'+
     '<button class="btn-o" type="button" data-act="weekgo" data-key="1"'+(off>=12?' disabled':'')+'>Berikutnya →</button></div>'+
