@@ -2089,15 +2089,15 @@ function noteCombo(n){
 }
 function viewNote(){
   var isNew=ui.noteId==='new', dr=ui.newDraft||{title:'',text:''};
-  var n=isNew?{id:'new',title:dr.title,text:dr.text,projectId:ui.newProj||null,pinned:false,deleted:false,createdAt:now(),updatedAt:now()}:noteById(ui.noteId);
+  var n=isNew?{id:'new',title:dr.title,text:dr.text,projectId:ui.newProj||null,pinned:!!ui.newPin,deleted:false,createdAt:now(),updatedAt:now()}:noteById(ui.noteId);
   if(!n||n.deleted){ui.view='notes';return viewNotes();}
   var editing=isNew||(ui.edit&&ui.edit.type==='note'&&ui.edit.id===n.id);
   var st=noteState(n), title=isNew?'Judul (boleh dikosongkan)':noteTitle(n), body=noteBody(n), id=esc(n.id);
   var meta=isNew?'<span class="small">Catatan baru \u00b7 tersimpan otomatis</span>':'<span class="small">Dibuat '+esc(fmtDT(n.createdAt||n.updatedAt))+' \u00b7 Diubah '+esc(fmtDT(n.updatedAt))+'</span>';
-  var tools=isNew?'<div class="ntools">'+noteCombo(n)+'</div>':'<div class="ntools">'+(editing?'':nIcon('editnote',id,'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>','Ubah catatan'))+
+  var tools='<div class="ntools">'+(isNew?noteCombo(n):'')+(editing?'':nIcon('editnote',id,'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>','Ubah catatan'))+
     nIcon('ntaskfrom',id,'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>','Buat tugas dari catatan ini')+
     nIcon('notepin',id,'<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/>'+(n.pinned?'<path d="M4 4l16 16"/>':''),n.pinned?'Lepas sematan':'Sematkan',!!n.pinned)+
-    nIcon('notedel',id,'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>','Hapus catatan')+'</div>';
+    nIcon('notedel',id,'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',isNew?'Buang catatan ini':'Hapus catatan')+'</div>';
   var h='<div class="h-page h-ndet">';
   if(editing){
     h+='<article class="note ndetail nedit" id="note-'+id+'"><div class="nhead">'+meta+'<span class="grow"></span>'+tools+'</div>'+
@@ -2620,7 +2620,7 @@ function act(a,d){
     case 'tuangadd': tuangAdd(false); return;
     case 'focusadd': ui.refocus=d.key; break;
     case 'notemodal': if(noteById(d.id)){if(ui.modal)modalClose(); goView('note'); ui.noteId=d.id; ui.edit=null; ui.ntask=null;} break;
-    case 'notenew': if(ui.modal)modalClose(); ui.newDraft={title:'',text:''}; ui.newProj=(d.key&&d.key!=='none')?d.key:''; if(ui.view!=='note')goView('note'); ui.noteId='new'; ui.edit={type:'note',id:'new'}; ui.ntask=null; ui.refocus='editnt'; break;
+    case 'notenew': if(ui.modal)modalClose(); ui.newDraft={title:'',text:''}; ui.newPin=false; ui.newProj=(d.key&&d.key!=='none')?d.key:''; if(ui.view!=='note')goView('note'); ui.noteId='new'; ui.edit={type:'note',id:'new'}; ui.ntask=null; ui.refocus='editnt'; break;
     case 'projnew': var pf=ui.filter||''; ui.modal={type:'proj',nonce:Date.now(),sel:d.key?d.key:(pf.indexOf('a:')===0&&areaById(pf.slice(2)))?pf:((pf&&pf!=='today'&&pf!=='all'&&pf!=='none'&&projById(pf))?'p:'+pf:'')}; if(ui.view==='dash'&&!d.key)ui.modal.sel=''; break;
     case 'modalclose': modalClose(); break;
     case 'modalpin': var mn=ui.modal&&noteById(ui.modal.id); if(mn){modalKeep();mn.pinned=!mn.pinned;mn.updatedAt=now();save();ui.modal.nonce=Date.now();} break;
@@ -2726,7 +2726,7 @@ function act(a,d){
     case 'captype': ui.capType=d.key; ui.refocus='capture'; break;
     case 'notesave': saveNewNote(); return;
     case 'editnote': ui.edit={type:'note',id:d.id}; ui.ntask=null; ui.view='note'; ui.noteId=d.id; ui.refocus=d.key||'editn'; break;
-    case 'ntaskfrom': if(noteById(d.id)){if(ui.modal)modalClose(); if(ui.view!=='note'||ui.noteId!==d.id)goView('note'); ui.noteId=d.id; ui.edit=null; ui.ntask={id:d.id,title:ui.selText||''}; ui.selText=''; ui.exp['note:'+d.id]=true; ui.refocus='nttitle';} break;
+    case 'ntaskfrom': if(d.id==='new'){saveNote('new',true); if(ui.noteId==='new'){toast('Tulis sesuatu dulu, lalu buat tugasnya.');break;} d.id=ui.noteId;} if(noteById(d.id)){if(ui.modal)modalClose(); if(ui.view!=='note'||ui.noteId!==d.id)goView('note'); ui.noteId=d.id; ui.edit=null; ui.ntask={id:d.id,title:ui.selText||''}; ui.selText=''; ui.exp['note:'+d.id]=true; ui.refocus='nttitle';} break;
     case 'togglenote': ui.exp['note:'+d.id]=!isOpen('note:'+d.id,0); if(!ui.exp['note:'+d.id]&&ui.ntask&&ui.ntask.id===d.id)ui.ntask=null; break;
     case 'nfilter': ui.noteFilter=d.key; break;
     case 'ntaskopen': ui.ntask={id:d.id,title:ui.selText||''}; ui.selText=''; ui.exp['note:'+d.id]=true; ui.edit=null; ui.refocus='nttitle'; break;
@@ -2736,8 +2736,8 @@ function act(a,d){
     case 'gototask':
       var gt=byId(d.id); if(!gt)break;
       goView(gt.status==='done'?'done':(gt.status==='later'?'later':'today')); ui.fromNote=''; ui.todayFilter='all'; ui.doneFilter='all'; ui.scrollTo='task-'+gt.id; break;
-    case 'notepin': var np=noteById(d.id); if(np){np.pinned=!np.pinned;save();} break;
-    case 'notedel': var nd=noteById(d.id); if(nd){delNote(nd); if(ui.view==='note'&&ui.noteId===nd.id)goView('notes');} break;
+    case 'notepin': if(d.id==='new'){ui.newPin=!ui.newPin; break;} var np=noteById(d.id); if(np){np.pinned=!np.pinned;save();} break;
+    case 'notedel': if(d.id==='new'){ui.noteId=null; ui.newDraft=null; ui.newPin=false; ui.edit=null; if(ui.stack.length)jumpTo(ui.stack.length-1); else ui.view='notes'; toast('Catatan baru dibuang.'); break;} var nd=noteById(d.id); if(nd){delNote(nd); if(ui.view==='note'&&ui.noteId===nd.id)goView('notes');} break;
     case 'stepdone':
       var cf=F(), ft=cf&&byId(cf.id); if(!ft)break;
       var cs=curStep(ft);
@@ -2813,7 +2813,7 @@ function saveNote(id,nr){
   if(id==='new'){
     var te=document.getElementById('editn'), tx=te?te.value.replace(/\s+$/,''):((ui.newDraft||{}).text||''), ti=document.getElementById('editnt')?val('editnt'):((ui.newDraft||{}).title||'');
     ui.newDraft={title:ti,text:tx};
-    if(tx.trim()||ti.trim()){var nn=addNote(tx,ui.newProj||null,ti); save(); ui.noteId=nn.id; ui.edit=null; ui.newDraft=null; ui.newProj=''; toast('Catatan tersimpan.');}
+    if(tx.trim()||ti.trim()){var nn=addNote(tx,ui.newProj||null,ti); nn.pinned=!!ui.newPin; ui.newPin=false; save(); ui.noteId=nn.id; ui.edit=null; ui.newDraft=null; ui.newProj=''; toast('Catatan tersimpan.');}
     if(!nr)render();
     return;
   }
